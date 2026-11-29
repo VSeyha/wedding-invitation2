@@ -52,6 +52,7 @@ create table if not exists public.wedding_settings (
   invitation_message_en text not null default '',
   groom_photo_url text default '',
   bride_photo_url text default '',
+  og_image_url text default '',
   our_story jsonb default '[]'::jsonb,
   gift_info jsonb default '{"enabled":true,"qr_code_url":"","bank_name":"","account_name_km":"","account_name_en":"","account_number":"","message_km":"","message_en":""}'::jsonb,
   gallery_config jsonb default '{"layout":"grid","columns_mobile":2,"columns_desktop":3,"aspect_ratio":"square","card_style":"gold-frame","gap":"normal","max_display":"all"}'::jsonb,

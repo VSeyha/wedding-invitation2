@@ -437,7 +437,7 @@ const seoDescription = computed(() => {
 
 const seoImage = computed(() => {
   const w = wedding.value || ssrMetaData.value?.wedding
-  const raw = w?.groom_photo_url || w?.bride_photo_url || '/images/backgrounds/royal-floral-arch.jpg'
+  const raw = w?.og_image_url || w?.groom_photo_url || w?.bride_photo_url || '/images/backgrounds/royal-floral-arch.jpg'
   if (/^https?:\/\//i.test(raw)) return raw
   return siteOrigin.value ? `${siteOrigin.value}${raw.startsWith('/') ? '' : '/'}${raw}` : raw
 })

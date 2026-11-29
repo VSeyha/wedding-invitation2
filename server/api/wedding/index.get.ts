@@ -22,6 +22,7 @@ export default defineEventHandler(async (event) => {
     telegram_message: legacyFallbackMsg,
     telegram_message_km: fallbackKm,
     telegram_message_en: fallbackEn,
+    og_image_url: fallbackOgImage,
     ...cleanGalleryConfig
   } = rawGalleryConfig as any
 
@@ -29,6 +30,7 @@ export default defineEventHandler(async (event) => {
     data: {
       ...data,
       gallery_config: cleanGalleryConfig,
+      og_image_url: data?.og_image_url || fallbackOgImage || '',
       telegram_message_km: data?.telegram_message_km || fallbackKm || legacyFallbackMsg || '',
       telegram_message_en: data?.telegram_message_en || fallbackEn || ''
     }

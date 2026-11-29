@@ -50,6 +50,7 @@ export const weddingSettingsUpdateSchema = z.object({
   invitation_message_en: z.string().max(2000).optional(),
   groom_photo_url: z.string().url().optional().nullable().or(z.literal('')),
   bride_photo_url: z.string().url().optional().nullable().or(z.literal('')),
+  og_image_url: z.string().url().optional().nullable().or(z.literal('')),
   our_story: z.array(storyMilestoneSchema).optional().nullable(),
   gift_info: weddingGiftInfoSchema.optional().nullable(),
   gallery_config: galleryConfigSchema.optional().nullable(),

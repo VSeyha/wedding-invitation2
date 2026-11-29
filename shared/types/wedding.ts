@@ -53,6 +53,7 @@ export interface WeddingSettings {
   invitation_message_en: string
   groom_photo_url?: string | null
   bride_photo_url?: string | null
+  og_image_url?: string | null
   our_story?: StoryMilestone[] | null
   gift_info?: WeddingGiftInfo | null
   gallery_config?: GalleryConfig | null

@@ -35,7 +35,7 @@
         </h2>
 
         <!-- Photo Upload Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6 pb-6 border-b border-[#C9A24A]/20">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6 pb-6 border-b border-[#C9A24A]/20">
           <!-- Groom Photo -->
           <div class="flex flex-col items-center text-center p-4 bg-[#F7F0E3]/40 rounded-2xl border border-[#C9A24A]/30">
             <div class="w-24 h-24 rounded-full border-2 border-[#C9A24A] overflow-hidden mb-3 bg-white flex items-center justify-center shadow-md relative">
@@ -62,6 +62,21 @@
               <input type="file" accept="image/*" class="hidden" @change="uploadCouplePhoto($event, 'bride')" :disabled="uploadingBride" />
             </label>
             <button v-if="form.bride_photo_url" type="button" @click="form.bride_photo_url = ''" class="text-[11px] text-red-600 hover:underline mt-1.5 cursor-pointer">Remove photo</button>
+          </div>
+
+          <!-- Telegram / Social Link Preview Photo -->
+          <div class="flex flex-col items-center text-center p-4 bg-[#F7F0E3]/40 rounded-2xl border border-[#C9A24A]/30">
+            <div class="w-36 h-24 rounded-xl border-2 border-[#C9A24A] overflow-hidden mb-3 bg-white flex items-center justify-center shadow-md relative">
+              <img v-if="form.og_image_url" :src="form.og_image_url" alt="Telegram Preview" class="w-full h-full object-cover" />
+              <Camera v-else class="w-8 h-8 text-[#C9A24A]/70" />
+            </div>
+            <label class="btn-secondary text-xs cursor-pointer inline-flex items-center gap-1.5">
+              <Camera class="w-3.5 h-3.5" />
+              <span>{{ uploadingOg ? 'Uploading...' : 'Telegram Preview Photo' }}</span>
+              <input type="file" accept="image/*" class="hidden" @change="uploadCouplePhoto($event, 'og')" :disabled="uploadingOg" />
+            </label>
+            <p class="text-[10px] text-[#3C2925]/60 mt-1.5">Shown on Telegram / Facebook share cards (couple photo recommended)</p>
+            <button v-if="form.og_image_url" type="button" @click="form.og_image_url = ''" class="text-[11px] text-red-600 hover:underline mt-1 cursor-pointer">Remove photo</button>
           </div>
         </div>
 
@@ -294,6 +309,7 @@ const loading = ref(true)
 const saving = ref(false)
 const uploadingGroom = ref(false)
 const uploadingBride = ref(false)
+const uploadingOg = ref(false)
 const uploadingQr = ref(false)
 const successMsg = ref('')
 const errorMsg = ref('')
@@ -347,6 +363,7 @@ const form = ref<{
   groom_name_en: string
   groom_photo_url: string
   bride_photo_url: string
+  og_image_url: string
   wedding_date: string
   venue_name_km: string
   venue_name_en: string
@@ -364,6 +381,7 @@ const form = ref<{
   groom_name_en: '',
   groom_photo_url: '',
   bride_photo_url: '',
+  og_image_url: '',
   wedding_date: '',
   venue_name_km: '',
   venue_name_en: '',
@@ -409,22 +427,23 @@ const getToken = async () => {
   return data.session?.access_token || ''
 }
 
-const uploadCouplePhoto = async (e: Event, role: 'groom' | 'bride') => {
+const uploadCouplePhoto = async (e: Event, role: 'groom' | 'bride' | 'og') => {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
 
   if (role === 'groom') uploadingGroom.value = true
-  else uploadingBride.value = true
+  else if (role === 'bride') uploadingBride.value = true
+  else uploadingOg.value = true
 
   const token = await getToken()
 
   try {
     const compressedFile = await compressImage(file, {
-      maxWidth: 1000,
-      maxHeight: 1000,
+      maxWidth: role === 'og' ? 1200 : 1000,
+      maxHeight: role === 'og' ? 1200 : 1000,
       quality: 0.85,
-      mimeType: 'image/webp'
+      mimeType: role === 'og' ? 'image/jpeg' : 'image/webp'
     })
 
     const formData = new FormData()
@@ -439,14 +458,16 @@ const uploadCouplePhoto = async (e: Event, role: 'groom' | 'bride') => {
     const uploadedUrl = res?.data?.url
     if (uploadedUrl) {
       if (role === 'groom') form.value.groom_photo_url = uploadedUrl
-      else form.value.bride_photo_url = uploadedUrl
+      else if (role === 'bride') form.value.bride_photo_url = uploadedUrl
+      else form.value.og_image_url = uploadedUrl
     }
   } catch (err: any) {
     console.error('Photo upload error:', err)
     errorMsg.value = `Failed to upload ${role} photo: ${err?.data?.statusMessage || err.message}`
   } finally {
     if (role === 'groom') uploadingGroom.value = false
-    else uploadingBride.value = false
+    else if (role === 'bride') uploadingBride.value = false
+    else uploadingOg.value = false
     input.value = ''
   }
 }
@@ -506,6 +527,7 @@ onMounted(async () => {
       wedding_date: data.wedding_date ? toLocalDateTimeInput(data.wedding_date) : '',
       groom_photo_url: data.groom_photo_url || '',
       bride_photo_url: data.bride_photo_url || '',
+      og_image_url: data.og_image_url || '',
       our_story: (data.our_story && data.our_story.length > 0) ? data.our_story : JSON.parse(JSON.stringify(DEFAULT_STORY_TEMPLATE)),
       gift_info: data.gift_info ? { ...DEFAULT_GIFT_INFO, ...data.gift_info } : { ...DEFAULT_GIFT_INFO }
     })
