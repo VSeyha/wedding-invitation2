@@ -347,19 +347,23 @@
 
           <!-- Middle Section: Dedicated Guest Name Box & Venue/Date -->
           <div class="w-full flex flex-col items-center flex-shrink-0 my-auto z-10 py-1">
-            <div class="w-full max-w-[260px] sm:max-w-[290px] my-0.5">
+            <div class="w-full max-w-[290px] sm:max-w-[330px] my-0.5">
               <div class="text-[9px] sm:text-[10px] text-wedding-text/70 font-khmer-body mb-0.5">
                 សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា
               </div>
               <div
-                class="w-full py-1.5 px-3 rounded-xl bg-white/95 border-2 border-wedding-secondary shadow-[0_2px_8px_rgba(201,162,74,0.22)] flex items-center justify-center relative overflow-hidden"
+                class="w-full py-1.5 px-3.5 rounded-xl bg-white/95 border-2 border-wedding-secondary shadow-[0_2px_8px_rgba(201,162,74,0.22)] flex items-center justify-center relative"
               >
                 <div class="absolute top-1 left-1.5 w-1.5 h-1.5 border-t border-l border-wedding-secondary/60"></div>
                 <div class="absolute top-1 right-1.5 w-1.5 h-1.5 border-t border-r border-wedding-secondary/60"></div>
                 <div class="absolute bottom-1 left-1.5 w-1.5 h-1.5 border-b border-l border-wedding-secondary/60"></div>
                 <div class="absolute bottom-1 right-1.5 w-1.5 h-1.5 border-b border-r border-wedding-secondary/60"></div>
 
-                <div class="text-sm sm:text-base font-bold text-wedding-primary font-khmer-heading truncate max-w-full" style="line-height: 1.5 !important;">
+                <div
+                  class="font-bold text-wedding-primary font-khmer-heading text-center break-words whitespace-normal max-w-full"
+                  :class="(guestName?.length || 0) > 22 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'"
+                  style="line-height: 1.65 !important;"
+                >
                   {{ guestName || 'ភ្ញៀវកិត្តិយស' }}
                 </div>
               </div>
@@ -552,13 +556,13 @@
       <!-- Middle Section: Guest Name Box & Venue/Date -->
       <div class="w-full max-w-md sm:max-w-xl flex flex-col items-center flex-shrink-0 my-auto z-10 py-1">
         <!-- 3. Dedicated Golden Framed Guest Name Badge -->
-        <div class="w-full max-w-[280px] sm:max-w-[310px] my-1">
+        <div class="w-full max-w-[300px] sm:max-w-[340px] my-1">
           <div class="text-[10px] text-wedding-text/70 font-khmer-body mb-0.5">
             សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា
           </div>
           <!-- Golden Embossed Stationery Name Box -->
           <div
-            class="w-full py-2 px-3 rounded-xl bg-white/95 border-2 border-wedding-secondary shadow-[0_2px_10px_rgba(201,162,74,0.22)] flex items-center justify-center relative overflow-hidden"
+            class="w-full py-2 px-3.5 rounded-xl bg-white/95 border-2 border-wedding-secondary shadow-[0_2px_10px_rgba(201,162,74,0.22)] flex items-center justify-center relative"
           >
             <!-- Gold inner corner marks -->
             <div class="absolute top-1 left-1.5 w-1.5 h-1.5 border-t border-l border-wedding-secondary/60"></div>
@@ -566,7 +570,11 @@
             <div class="absolute bottom-1 left-1.5 w-1.5 h-1.5 border-b border-l border-wedding-secondary/60"></div>
             <div class="absolute bottom-1 right-1.5 w-1.5 h-1.5 border-b border-r border-wedding-secondary/60"></div>
 
-            <div class="text-base sm:text-lg font-bold text-wedding-primary font-khmer-heading truncate max-w-full" style="line-height: 1.6 !important;">
+            <div
+              class="font-bold text-wedding-primary font-khmer-heading text-center break-words whitespace-normal max-w-full"
+              :class="(guestName?.length || 0) > 22 ? 'text-sm sm:text-base' : 'text-base sm:text-lg'"
+              style="line-height: 1.65 !important;"
+            >
               {{ guestName || 'ភ្ញៀវកិត្តិយស' }}
             </div>
           </div>
