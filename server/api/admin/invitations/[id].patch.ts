@@ -3,6 +3,7 @@ import { useServerSupabase } from '~~/server/utils/supabase'
 import { requireAdmin } from '~~/server/utils/auth'
 import { uuidSchema } from '~~/server/utils/validation'
 import { z } from 'zod'
+import { randomUUID } from 'node:crypto'
 
 const schema = z.object({
   action: z.enum(['revoke', 'regenerate', 'activate', 'mark_sent', 'mark_unsent'])
@@ -30,27 +31,34 @@ export default defineEventHandler(async (event) => {
   } else if (action === 'mark_unsent') {
     updatePayload = { sent_at: null }
   } else if (action === 'regenerate') {
-    // Generate a new UUID token by inserting a new invitation for the same guest
-    const { data: existing } = await supabase
+    const newToken = randomUUID()
+    let regenRes = await supabase
       .from('invitations')
-      .select('guest_id')
+      .update({
+        token: newToken,
+        status: 'active',
+        opened_at: null,
+        sent_at: null
+      })
       .eq('id', id)
-      .single()
-
-    if (!existing) throw createError({ statusCode: 404, statusMessage: 'Invitation not found' })
-
-    // Revoke old
-    await supabase.from('invitations').update({ status: 'revoked' }).eq('id', id)
-
-    // Create new
-    const { data: newInv, error } = await supabase
-      .from('invitations')
-      .insert({ guest_id: existing.guest_id, status: 'active' })
       .select()
       .single()
 
-    if (error) throw createError({ statusCode: 500, statusMessage: error.message })
-    return { data: newInv }
+    if (regenRes.error && regenRes.error.message?.includes('sent_at')) {
+      regenRes = await supabase
+        .from('invitations')
+        .update({
+          token: newToken,
+          status: 'active',
+          opened_at: null
+        })
+        .eq('id', id)
+        .select()
+        .single()
+    }
+
+    if (regenRes.error) throw createError({ statusCode: 500, statusMessage: regenRes.error.message })
+    return { data: regenRes.data }
   }
 
   const { data, error } = await supabase
