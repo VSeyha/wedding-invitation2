@@ -27,6 +27,12 @@
         <option value="unsent">Not Sent Yet</option>
         <option value="sent">Sent ✓</option>
       </select>
+      <select v-model="filterRsvp" class="input-field max-w-[165px]">
+        <option value="">All RSVP Status</option>
+        <option value="attending">✓ Attending</option>
+        <option value="not_attending">✗ Declined</option>
+        <option value="pending">⏳ Pending</option>
+      </select>
       <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F0E3] border border-[#C9A24A]/30 text-xs font-medium text-[#641D2D]">
         <span>Sent:</span>
         <span class="font-bold">{{ sentCount }} / {{ invitations.length }}</span>
@@ -161,6 +167,7 @@ const loading = ref(true)
 const search = ref('')
 const filterStatus = ref('')
 const filterSent = ref('')
+const filterRsvp = ref('')
 const currentPage = ref(1)
 const pageSize = ref(15)
 const toast = ref('')
@@ -198,7 +205,9 @@ const filtered = computed(() =>
       !filterSent.value ||
       (filterSent.value === 'sent' && isSent(i)) ||
       (filterSent.value === 'unsent' && !isSent(i))
-    return nameMatch && statusMatch && sentMatch
+    const rsvpStatus = i.rsvps?.attendance_status || 'pending'
+    const rsvpMatch = !filterRsvp.value || rsvpStatus === filterRsvp.value
+    return nameMatch && statusMatch && sentMatch && rsvpMatch
   })
 )
 
@@ -207,7 +216,7 @@ const paginatedInvitations = computed(() => {
   return filtered.value.slice(start, start + pageSize.value)
 })
 
-watch([search, filterStatus, filterSent], () => {
+watch([search, filterStatus, filterSent, filterRsvp], () => {
   currentPage.value = 1
 })
 

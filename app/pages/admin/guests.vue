@@ -37,9 +37,26 @@
       </div>
     </div>
 
-    <!-- Search -->
-    <div class="mb-4">
+    <!-- Search & RSVP Filter -->
+    <div class="mb-4 flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
       <input v-model="search" type="text" placeholder="Search guests..." class="input-field max-w-sm" />
+      <select v-model="filterRsvp" class="input-field max-w-[180px]">
+        <option value="">All RSVP Status</option>
+        <option value="attending">✓ Attending</option>
+        <option value="not_attending">✗ Declined</option>
+        <option value="pending">⏳ Pending</option>
+      </select>
+      <div class="flex items-center gap-2 text-xs text-[#3C2925]/70 sm:ml-auto">
+        <span class="px-2.5 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 font-medium">
+          ✓ {{ rsvpCounts.attending }}
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 font-medium">
+          ✗ {{ rsvpCounts.not_attending }}
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 border border-gray-200 font-medium">
+          ⏳ {{ rsvpCounts.pending }}
+        </span>
+      </div>
     </div>
 
     <!-- Table -->
@@ -394,6 +411,7 @@ const config = useRuntimeConfig()
 const guests = ref<any[]>([])
 const loading = ref(true)
 const search = ref('')
+const filterRsvp = ref('')
 const currentPage = ref(1)
 const pageSize = ref(15)
 const showModal = ref(false)
@@ -422,13 +440,29 @@ const importError = ref('')
 
 const siteUrl = config.public.siteUrl as string
 
+const rsvpCounts = computed(() => {
+  let attending = 0
+  let not_attending = 0
+  let pending = 0
+  for (const g of guests.value) {
+    const status = rsvp(g)
+    if (status === 'attending') attending++
+    else if (status === 'not_attending') not_attending++
+    else pending++
+  }
+  return { attending, not_attending, pending }
+})
+
 const filteredGuests = computed(() => {
   const q = search.value.toLowerCase().trim()
-  if (!q) return guests.value
-  return guests.value.filter(g =>
-    (g.name && g.name.toLowerCase().includes(q)) ||
-    (g.phone && g.phone.toLowerCase().includes(q))
-  )
+  return guests.value.filter(g => {
+    const textMatch = !q ||
+      (g.name && g.name.toLowerCase().includes(q)) ||
+      (g.phone && g.phone.toLowerCase().includes(q))
+    const status = rsvp(g) || 'pending'
+    const rsvpMatch = !filterRsvp.value || status === filterRsvp.value
+    return textMatch && rsvpMatch
+  })
 })
 
 const paginatedGuests = computed(() => {
@@ -436,7 +470,7 @@ const paginatedGuests = computed(() => {
   return filteredGuests.value.slice(start, start + pageSize.value)
 })
 
-watch(search, () => {
+watch([search, filterRsvp], () => {
   currentPage.value = 1
 })
 
