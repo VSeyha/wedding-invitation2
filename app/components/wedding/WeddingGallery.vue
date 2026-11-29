@@ -118,7 +118,7 @@
           <img
             :src="displayedPhotos[0].url"
             :alt="displayedPhotos[0].alt_text_en || 'Featured Wedding Photo'"
-            class="w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 relative z-10"
+            class="w-full h-full object-cover object-[50%_20%] transition-all duration-700 ease-out group-hover:scale-105 relative z-10"
             :class="loadedImages[displayedPhotos[0].id] ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-sm'"
             loading="eager"
             fetchpriority="high"

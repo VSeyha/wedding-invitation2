@@ -260,7 +260,9 @@
       <h2 class="text-sm font-bold uppercase tracking-wider text-[#641D2D]">
         Uploaded Photos ({{ photos.length }})
       </h2>
-      <span class="text-xs text-gray-500">Drag or click delete to manage</span>
+      <span class="text-xs text-gray-500">
+        {{ reordering ? 'Saving order...' : 'Drag photos or use arrows to reorder (#1 appears first)' }}
+      </span>
     </div>
 
     <!-- Photos Loading Skeleton Grid -->
@@ -288,28 +290,81 @@
     <!-- Photos Management Grid -->
     <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
       <div
-        v-for="photo in photos"
+        v-for="(photo, index) in photos"
         :key="photo.id"
-        class="relative group rounded-xl overflow-hidden border border-[#C9A24A]/30 shadow-sm aspect-square bg-[#F7F0E3]/40"
+        draggable="true"
+        @dragstart="onDragStart(index)"
+        @dragover.prevent="dragOverIndex = index"
+        @dragleave="dragOverIndex === index && (dragOverIndex = null)"
+        @drop.prevent="onDrop(index)"
+        @dragend="onDragEnd"
+        class="relative group rounded-xl overflow-hidden border shadow-sm aspect-square bg-[#F7F0E3]/40 cursor-grab active:cursor-grabbing transition-all"
+        :class="[
+          dragOverIndex === index ? 'border-[#641D2D] ring-2 ring-[#641D2D]/40 scale-[0.98]' : 'border-[#C9A24A]/30',
+          draggedIndex === index ? 'opacity-50' : ''
+        ]"
       >
         <img
           :src="photo.url"
           :alt="photo.alt_text_en || 'Wedding photo'"
-          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          class="w-full h-full object-cover object-[50%_20%] transition-transform duration-300 group-hover:scale-105 pointer-events-none"
           loading="lazy"
           decoding="async"
         />
-        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+
+        <!-- Order Badge (#1 Featured) -->
+        <div
+          class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm z-10 flex items-center gap-1"
+          :class="index === 0 ? 'bg-[#C9A24A] text-white' : 'bg-black/60 text-white'"
+        >
+          <span>#{{ index + 1 }}</span>
+          <span v-if="index === 0">Featured</span>
+        </div>
+
+        <!-- Hover / Touch Action Controls -->
+        <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 z-20 p-2">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              @click.stop="movePhoto(index, -1)"
+              :disabled="index === 0 || reordering"
+              title="Move Left / Earlier"
+              class="w-8 h-8 bg-white/90 hover:bg-white text-[#641D2D] rounded-full flex items-center justify-center shadow cursor-pointer disabled:opacity-35"
+            >
+              <ArrowLeft class="w-4 h-4" />
+            </button>
+            <button
+              v-if="index !== 0"
+              type="button"
+              @click.stop="setAsFeatured(index)"
+              :disabled="reordering"
+              title="Move to #1 (Featured)"
+              class="w-8 h-8 bg-[#C9A24A] hover:bg-[#b58e38] text-white rounded-full flex items-center justify-center shadow cursor-pointer disabled:opacity-40"
+            >
+              <Star class="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              @click.stop="movePhoto(index, 1)"
+              :disabled="index === photos.length - 1 || reordering"
+              title="Move Right / Later"
+              class="w-8 h-8 bg-white/90 hover:bg-white text-[#641D2D] rounded-full flex items-center justify-center shadow cursor-pointer disabled:opacity-35"
+            >
+              <ArrowRight class="w-4 h-4" />
+            </button>
+          </div>
           <button
-            @click="confirmDeletePhoto(photo)"
-            class="w-9 h-9 bg-red-600 hover:bg-red-700 text-white rounded-full flex items-center justify-center text-sm transition-colors shadow-lg cursor-pointer"
+            type="button"
+            @click.stop="confirmDeletePhoto(photo)"
+            class="w-8 h-8 bg-red-600 hover:bg-red-700 text-white rounded-full flex items-center justify-center text-sm transition-colors shadow-lg cursor-pointer"
             title="Delete Photo"
           >
-            <Trash2 class="w-4 h-4" />
+            <Trash2 class="w-3.5 h-3.5" />
           </button>
         </div>
-        <div class="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[11px] px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity truncate">
-          {{ photo.alt_text_en || `Photo ${photo.display_order + 1}` }}
+
+        <div class="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[11px] px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity truncate z-10">
+          {{ photo.alt_text_en || `Photo ${index + 1}` }}
         </div>
       </div>
     </div>
@@ -335,7 +390,7 @@
 </template>
 
 <script setup lang="ts">
-import { Camera, Zap, Image, Trash2, SlidersHorizontal, Smartphone, Monitor } from 'lucide-vue-next'
+import { Camera, Zap, Image, Trash2, SlidersHorizontal, Smartphone, Monitor, ArrowLeft, ArrowRight, Star } from 'lucide-vue-next'
 import { compressImage } from '~~/app/utils/imageCompressor'
 import WeddingGallery from '~~/app/components/wedding/WeddingGallery.vue'
 import { DEFAULT_GALLERY_CONFIG, type GalleryConfig } from '~~/shared/types/wedding'
@@ -353,6 +408,9 @@ const deletingPhoto = ref<any>(null)
 const toast = ref('')
 
 const savingConfig = ref(false)
+const reordering = ref(false)
+const draggedIndex = ref<number | null>(null)
+const dragOverIndex = ref<number | null>(null)
 const previewDevice = ref<'mobile' | 'desktop'>('mobile')
 const galleryConfig = ref<GalleryConfig>({ ...DEFAULT_GALLERY_CONFIG })
 
@@ -500,6 +558,64 @@ const uploadPhotos = async (e: Event) => {
     uploading.value = false
     uploadProgressMessage.value = ''
   }
+}
+
+const persistPhotoOrder = async () => {
+  reordering.value = true
+  const token = await getToken()
+  try {
+    photos.value.forEach((p, idx) => { p.display_order = idx })
+    await $fetch('/api/admin/gallery/reorder', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: { ids: photos.value.map((p) => p.id) }
+    })
+    showToast('✓ Gallery order saved!')
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'Failed to save gallery order.')
+  } finally {
+    reordering.value = false
+  }
+}
+
+const movePhoto = async (index: number, delta: number) => {
+  const target = index + delta
+  if (target < 0 || target >= photos.value.length) return
+  const list = [...photos.value]
+  const [moved] = list.splice(index, 1)
+  list.splice(target, 0, moved)
+  photos.value = list
+  await persistPhotoOrder()
+}
+
+const setAsFeatured = async (index: number) => {
+  if (index <= 0 || index >= photos.value.length) return
+  const list = [...photos.value]
+  const [moved] = list.splice(index, 1)
+  list.unshift(moved)
+  photos.value = list
+  await persistPhotoOrder()
+}
+
+const onDragStart = (index: number) => {
+  draggedIndex.value = index
+}
+
+const onDrop = async (targetIndex: number) => {
+  const from = draggedIndex.value
+  dragOverIndex.value = null
+  draggedIndex.value = null
+  if (from === null || from === targetIndex) return
+  const list = [...photos.value]
+  const [moved] = list.splice(from, 1)
+  list.splice(targetIndex, 0, moved)
+  photos.value = list
+  await persistPhotoOrder()
+}
+
+const onDragEnd = () => {
+  draggedIndex.value = null
+  dragOverIndex.value = null
 }
 
 const confirmDeletePhoto = (photo: any) => {
