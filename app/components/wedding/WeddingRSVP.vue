@@ -11,8 +11,8 @@
       </p>
     </div>
 
-    <!-- RSVP Card Box -->
-    <div class="khmer-card rounded-3xl p-6 sm:p-8 border-2 border-wedding-secondary/50 shadow-gold-glow text-center">
+    <!-- RSVP Card Box (solid ivory surface avoids iOS WebKit backdrop-filter layer clipping) -->
+    <div class="bg-[#FFFDF9]/95 rounded-3xl p-6 sm:p-8 border-2 border-wedding-secondary/50 shadow-gold-glow text-center">
       <!-- Guest Name Heading -->
       <div class="mb-6 pb-4 border-b border-wedding-secondary/30">
         <span class="text-xs uppercase tracking-wider text-wedding-secondary font-bold">
