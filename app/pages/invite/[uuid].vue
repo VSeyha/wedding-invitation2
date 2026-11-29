@@ -528,7 +528,9 @@ const scrollToSection = (id: string) => {
   if (!el) return
   activeSection.value = id
   lockScrollSpyUntil = performance.now() + 700
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const topOffset = window.innerWidth < 640 ? 96 : 80
+  const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - topOffset)
+  window.scrollTo({ top: targetY, behavior: 'smooth' })
   setTimeout(() => revealVisibleSections(), 350)
 }
 
