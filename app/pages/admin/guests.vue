@@ -89,8 +89,17 @@
               <td class="px-4 py-3 font-medium text-[#3C2925]">{{ guest.name }}</td>
               <td class="px-4 py-3 text-[#3C2925]/70">{{ guest.phone || '—' }}</td>
               <td class="px-4 py-3">
-                <span v-if="invitation(guest)?.status === 'active'" class="badge-success">Active</span>
-                <span v-else-if="invitation(guest)?.status === 'revoked'" class="badge-error">Revoked</span>
+                <button
+                  v-if="invitation(guest)"
+                  type="button"
+                  @click="toggleInviteStatus(guest)"
+                  :disabled="updatingInviteId === guest.id"
+                  :title="invitation(guest)?.status === 'revoked' ? 'Click to activate invitation' : 'Click to revoke invitation'"
+                  class="cursor-pointer transition-opacity hover:opacity-80 disabled:opacity-50"
+                  :class="invitation(guest)?.status === 'active' ? 'badge-success' : 'badge-error'"
+                >
+                  {{ invitation(guest)?.status === 'active' ? 'Active' : 'Revoked' }}
+                </button>
                 <span v-else class="badge-neutral">No Invite</span>
               </td>
               <td class="px-4 py-3">
@@ -127,6 +136,17 @@
                     class="btn-icon admin-tip text-amber-600 hover:text-amber-700"
                   >
                     <RotateCcw class="w-4 h-4" :class="{ 'animate-spin': updatingRsvpId === guest.id }" />
+                  </button>
+                  <button
+                    v-if="invitation(guest)"
+                    @click="toggleInviteStatus(guest)"
+                    :disabled="updatingInviteId === guest.id"
+                    :title="invitation(guest)?.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'"
+                    :data-tip="invitation(guest)?.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'"
+                    class="btn-icon admin-tip"
+                  >
+                    <CheckCircle2 v-if="invitation(guest)?.status === 'revoked'" class="w-4 h-4 text-green-600" />
+                    <Ban v-else class="w-4 h-4 text-amber-600" />
                   </button>
                   <button @click="copyLink(guest)" title="Copy invite link" data-tip="Copy invite link" class="btn-icon admin-tip text-neutral-600 hover:text-[#641D2D]">
                     <Copy class="w-4 h-4" />
@@ -403,7 +423,7 @@
 </template>
 
 <script setup lang="ts">
-import { Copy, Pencil, Trash2, UserPlus, FileSpreadsheet, Download, Upload, RotateCcw } from 'lucide-vue-next'
+import { Copy, Pencil, Trash2, UserPlus, FileSpreadsheet, Download, Upload, RotateCcw, CheckCircle2, Ban } from 'lucide-vue-next'
 import * as XLSX from 'xlsx'
 
 definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
@@ -425,6 +445,7 @@ const formError = ref('')
 const toast = ref('')
 const form = ref({ name: '', phone: '', rsvp_status: 'pending' })
 const updatingRsvpId = ref('')
+const updatingInviteId = ref('')
 
 // Excel Import State
 interface ParsedGuest {
@@ -478,6 +499,27 @@ watch([search, filterRsvp], () => {
 })
 
 const invitation = (g: any) => g.invitations?.[0]
+
+const toggleInviteStatus = async (guest: any) => {
+  const inv = invitation(guest)
+  if (!inv) return
+  const nextAction = inv.status === 'revoked' ? 'activate' : 'revoke'
+  updatingInviteId.value = guest.id
+  const token = await getToken()
+  try {
+    await $fetch(`/api/admin/invitations/${inv.id}`, {
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${token}` },
+      body: { action: nextAction }
+    })
+    inv.status = nextAction === 'activate' ? 'active' : 'revoked'
+    showToast(nextAction === 'activate' ? 'Invitation activated.' : 'Invitation revoked.')
+  } catch {
+    showToast('Failed to update invitation status.')
+  } finally {
+    updatingInviteId.value = ''
+  }
+}
 const rsvp = (g: any) => invitation(g)?.rsvps?.[0]?.attendance_status
 
 const selectedImportCount = computed(() =>
