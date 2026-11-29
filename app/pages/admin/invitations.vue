@@ -114,8 +114,11 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <div class="flex items-center justify-end gap-1.5">
-                  <button @click="copyLink(inv)" title="Copy invite link" data-tip="Copy invite link" class="btn-icon admin-tip text-neutral-600 hover:text-[#641D2D]" :disabled="inv.status === 'revoked'">
+                  <button @click="copyLink(inv)" title="Copy invite link" data-tip="Copy invite link" class="btn-icon admin-tip text-neutral-600 hover:text-[#641D2D]" :disabled="inv.status === 'revoked' || actioningId === inv.id">
                     <Copy class="w-4 h-4" />
+                  </button>
+                  <button @click="copyMessageTemplate(inv)" title="Copy message template" data-tip="Copy message template" class="btn-icon admin-tip text-[#641D2D] hover:text-[#4D1422]" :disabled="inv.status === 'revoked' || actioningId === inv.id">
+                    <MessageSquareText class="w-4 h-4" />
                   </button>
                   <button @click="shareTelegram(inv)" title="Share via Telegram" data-tip="Share via Telegram" class="btn-icon admin-tip text-sky-600 hover:text-sky-700" :disabled="inv.status === 'revoked'">
                     <Send class="w-4 h-4" />
@@ -157,7 +160,7 @@
 </template>
 
 <script setup lang="ts">
-import { Copy, Send, CheckCircle2, Ban, RefreshCw, Download } from 'lucide-vue-next'
+import { Copy, MessageSquareText, Send, CheckCircle2, Ban, RefreshCw, Download } from 'lucide-vue-next'
 import { openTelegramShare } from '~~/app/utils/telegram'
 
 definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
@@ -291,6 +294,13 @@ const copyLink = async (inv: any) => {
   await navigator.clipboard.writeText(inviteUrl(inv))
   await setSentState(inv, true)
   showToast('Link copied & marked Sent ✓')
+}
+
+const copyMessageTemplate = async (inv: any) => {
+  const fullMessage = `${formatTelegramMessage(inv.guests?.name)}\n\n${inviteUrl(inv)}`
+  await navigator.clipboard.writeText(fullMessage)
+  await setSentState(inv, true)
+  showToast('Message & link copied & marked Sent ✓')
 }
 
 const shareTelegram = async (inv: any) => {
