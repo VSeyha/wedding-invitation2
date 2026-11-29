@@ -193,6 +193,7 @@
 
 <script setup lang="ts">
 import { Send, Save, RotateCcw, Sparkles, Mail } from 'lucide-vue-next'
+import { openTelegramShare } from '~~/app/utils/telegram'
 
 definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
@@ -308,9 +309,10 @@ const resetTemplates = async () => {
 }
 
 const testShareTelegram = () => {
-  const url = encodeURIComponent(sampleLink)
-  const text = encodeURIComponent(formatMessage(previewLang.value, sampleGuest.value))
-  window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank')
+  const { copiedFallback } = openTelegramShare(sampleLink, formatMessage(previewLang.value, sampleGuest.value))
+  if (copiedFallback) {
+    showToast('Full message copied to clipboard! Paste in Telegram.')
+  }
 }
 
 onMounted(async () => {

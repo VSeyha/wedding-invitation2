@@ -155,6 +155,7 @@
 
 <script setup lang="ts">
 import { Copy, Send, CheckCircle2, Ban, RefreshCw, Download } from 'lucide-vue-next'
+import { openTelegramShare } from '~~/app/utils/telegram'
 
 definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 const { t } = useLocale()
@@ -288,9 +289,10 @@ const copyLink = async (inv: any) => {
 }
 
 const shareTelegram = async (inv: any) => {
-  const url = encodeURIComponent(inviteUrl(inv))
-  const text = encodeURIComponent(formatTelegramMessage(inv.guests?.name))
-  window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank')
+  const { copiedFallback } = openTelegramShare(inviteUrl(inv), formatTelegramMessage(inv.guests?.name))
+  if (copiedFallback) {
+    showToast('Message copied to clipboard! Paste in Telegram.')
+  }
   await setSentState(inv, true)
 }
 
