@@ -79,11 +79,13 @@
               :columns="['text', 'pill', 'pill', 'pill', 'muted', 'muted', 'actions']"
             />
             <tr v-else-if="!filtered.length"><td colspan="7" class="px-4 py-8 text-center text-[#3C2925]/50">No invitations found.</td></tr>
-            <tr
-              v-for="inv in paginatedInvitations"
-              :key="inv.id"
-              class="border-b border-[#C9A24A]/10 hover:bg-[#F7F0E3]/50 transition-colors"
-            >
+            <template v-else>
+              <tr
+                v-for="inv in paginatedInvitations"
+                :key="inv.id"
+                class="border-b border-[#C9A24A]/10 hover:bg-[#F7F0E3]/50 transition-colors"
+                :class="{ 'opacity-65': actioningId === inv.id }"
+              >
               <td class="px-4 py-3 font-medium text-[#3C2925]">{{ inv.guests?.name }}</td>
               <td class="px-4 py-3">
                 <span :class="inv.status === 'active' ? 'badge-success' : 'badge-error'">{{ inv.status }}</span>
@@ -118,16 +120,17 @@
                   <button @click="shareTelegram(inv)" title="Share via Telegram" data-tip="Share via Telegram" class="btn-icon admin-tip text-sky-600 hover:text-sky-700" :disabled="inv.status === 'revoked'">
                     <Send class="w-4 h-4" />
                   </button>
-                  <button @click="doAction(inv, inv.status === 'revoked' ? 'activate' : 'revoke')" class="btn-icon admin-tip" :title="inv.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'" :data-tip="inv.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'">
+                  <button @click="doAction(inv, inv.status === 'revoked' ? 'activate' : 'revoke')" class="btn-icon admin-tip" :title="inv.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'" :data-tip="inv.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'" :disabled="actioningId === inv.id">
                     <CheckCircle2 v-if="inv.status === 'revoked'" class="w-4 h-4 text-green-600" />
                     <Ban v-else class="w-4 h-4 text-amber-600" />
                   </button>
-                  <button @click="doAction(inv, 'regenerate')" title="Regenerate new link" data-tip="Regenerate new link" class="btn-icon admin-tip admin-tip-right text-blue-600 hover:text-blue-800">
-                    <RefreshCw class="w-4 h-4" />
+                  <button @click="doAction(inv, 'regenerate')" title="Regenerate new link" data-tip="Regenerate new link" class="btn-icon admin-tip admin-tip-right text-blue-600 hover:text-blue-800" :disabled="actioningId === inv.id">
+                    <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': actioningId === inv.id && actioningType === 'regenerate' }" />
                   </button>
                 </div>
               </td>
             </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -173,6 +176,8 @@ const currentPage = ref(1)
 const pageSize = ref(15)
 const toast = ref('')
 const submitting = ref(false)
+const actioningId = ref('')
+const actioningType = ref('')
 const localSentMap = ref<Record<string, string>>({})
 const SENT_MAP_STORAGE_KEY = 'wedding_invitations_sent_map'
 
@@ -297,12 +302,33 @@ const shareTelegram = async (inv: any) => {
 }
 
 const doAction = async (inv: any, action: string) => {
+  actioningId.value = inv.id
+  actioningType.value = action
   const token = await getToken()
   try {
-    await $fetch(`/api/admin/invitations/${inv.id}`, { method: 'PATCH', headers: { authorization: `Bearer ${token}` }, body: { action } })
+    const res = await $fetch<any>(`/api/admin/invitations/${inv.id}`, {
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${token}` },
+      body: { action }
+    })
+    const updated = res?.data
+    if (updated) {
+      if (updated.token) inv.token = updated.token
+      if (updated.status) inv.status = updated.status
+      if ('opened_at' in updated) inv.opened_at = updated.opened_at
+      if ('sent_at' in updated) inv.sent_at = updated.sent_at
+    }
+    if (action === 'regenerate' && import.meta.client) {
+      delete localSentMap.value[inv.id]
+      localStorage.setItem(SENT_MAP_STORAGE_KEY, JSON.stringify(localSentMap.value))
+    }
     showToast(action === 'revoke' ? 'Invitation revoked.' : action === 'activate' ? 'Invitation activated.' : 'New link generated.')
-    await fetch()
-  } catch { showToast('Action failed.') }
+  } catch {
+    showToast('Action failed.')
+  } finally {
+    actioningId.value = ''
+    actioningType.value = ''
+  }
 }
 
 const exportCSV = () => {

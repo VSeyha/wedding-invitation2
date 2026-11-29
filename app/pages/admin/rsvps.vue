@@ -63,6 +63,7 @@
               :columns="['text', 'pill', 'muted']"
             />
             <tr v-else-if="!filtered.length"><td colspan="3" class="px-4 py-8 text-center text-[#3C2925]/50">No responses found.</td></tr>
+            <template v-else>
             <tr v-for="row in paginatedRsvps" :key="row.id || row.guest_name" class="border-b border-[#C9A24A]/10 hover:bg-[#F7F0E3]/50">
               <td class="px-4 py-3 font-medium text-[#3C2925]">{{ row.guest_name }}</td>
               <td class="px-4 py-3">
@@ -80,6 +81,7 @@
                 {{ row.submitted_at ? new Date(row.submitted_at).toLocaleDateString() : '—' }}
               </td>
             </tr>
+            </template>
           </tbody>
         </table>
       </div>

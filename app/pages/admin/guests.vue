@@ -80,6 +80,7 @@
               :columns="['text', 'muted', 'pill', 'pill', 'muted', 'actions']"
             />
             <tr v-else-if="!filteredGuests.length"><td colspan="6" class="px-4 py-8 text-center text-[#3C2925]/50">No guests found.</td></tr>
+            <template v-else>
             <tr
               v-for="guest in paginatedGuests"
               :key="guest.id"
@@ -139,6 +140,7 @@
                 </div>
               </td>
             </tr>
+            </template>
           </tbody>
         </table>
       </div>
