@@ -154,47 +154,47 @@
           }"
         >
           <!-- Hero Section -->
-          <div id="sec-hero" class="scroll-reveal revealed scroll-mt-12">
+          <div id="sec-hero" class="scroll-reveal revealed scroll-mt-24">
             <WeddingHero :wedding="wedding" />
           </div>
 
           <!-- Couple Introduction -->
-          <div id="sec-couple" class="scroll-reveal reveal-scale scroll-mt-12">
+          <div id="sec-couple" class="scroll-reveal reveal-scale scroll-mt-24">
             <WeddingCouple :wedding="wedding" />
           </div>
 
           <!-- Our Story Timeline -->
-          <div id="sec-story" class="scroll-reveal scroll-mt-12">
+          <div id="sec-story" class="scroll-reveal scroll-mt-24">
             <WeddingOurStory :story="wedding?.our_story" />
           </div>
 
           <!-- Warm Invitation Letter -->
-          <div id="sec-message" class="scroll-reveal reveal-scale scroll-mt-12">
+          <div id="sec-message" class="scroll-reveal reveal-scale scroll-mt-24">
             <WeddingMessage :wedding="wedding" />
           </div>
 
           <!-- Ceremony Programme Timeline -->
-          <div id="sec-programme" class="scroll-reveal scroll-mt-12">
+          <div id="sec-programme" class="scroll-reveal scroll-mt-24">
             <WeddingProgramme :programmes="programmes" />
           </div>
 
           <!-- Venue Location & Map -->
-          <div id="sec-location" class="scroll-reveal scroll-mt-12">
+          <div id="sec-location" class="scroll-reveal scroll-mt-24">
             <WeddingLocation :wedding="wedding" />
           </div>
 
           <!-- Photo Gallery -->
-          <div id="sec-gallery" class="scroll-reveal reveal-fade scroll-mt-12">
+          <div id="sec-gallery" class="scroll-reveal reveal-fade scroll-mt-24">
             <WeddingGallery :photos="photos" :config="wedding?.gallery_config" :loading="galleryLoading" />
           </div>
 
           <!-- Digital Wedding Gift / KHQR -->
-          <div id="sec-gift" class="scroll-reveal reveal-scale scroll-mt-12">
+          <div id="sec-gift" class="scroll-reveal reveal-scale scroll-mt-24">
             <WeddingGift :gift-info="wedding?.gift_info" />
           </div>
 
           <!-- RSVP Attendance Form -->
-          <div id="sec-rsvp" class="scroll-reveal scroll-mt-12">
+          <div id="sec-rsvp" class="scroll-reveal scroll-mt-24">
             <WeddingRSVP
               :token="token"
               :guest-name="invitation?.guest_name || ''"

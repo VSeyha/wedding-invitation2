@@ -25,7 +25,7 @@
 
       <!-- Current Status Badge -->
       <div class="mb-6">
-        <div class="text-xs text-wedding-text/60 mb-2">Current Status:</div>
+        <div class="text-xs text-wedding-text/60 mb-2">{{ isKhmer ? 'ស្ថានភាពបច្ចុប្បន្ន៖' : 'Current Status:' }}</div>
         <div v-if="currentStatus === 'attending'" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-green-100 text-green-800 text-xs font-bold border border-green-300">
           <span>✓</span>
           <span>{{ t('rsvp.attending') }}</span>
@@ -90,7 +90,7 @@ const emit = defineEmits<{
   (e: 'updated', status: 'attending' | 'not_attending'): void
 }>()
 
-const { t } = useLocale()
+const { isKhmer, t } = useLocale()
 
 const currentStatus = ref<'attending' | 'not_attending' | null>(props.initialStatus || null)
 const submitting = ref(false)
