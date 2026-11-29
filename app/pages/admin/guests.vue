@@ -121,18 +121,19 @@
                     v-if="rsvp(guest)"
                     @click="updateRsvpStatus(guest, 'pending')"
                     :disabled="updatingRsvpId === guest.id"
-                    title="Reset RSVP back to Pending"
-                    class="btn-icon text-amber-600 hover:text-amber-700"
+                    title="Reset RSVP to Pending"
+                    data-tip="Reset RSVP to Pending"
+                    class="btn-icon admin-tip text-amber-600 hover:text-amber-700"
                   >
                     <RotateCcw class="w-4 h-4" :class="{ 'animate-spin': updatingRsvpId === guest.id }" />
                   </button>
-                  <button @click="copyLink(guest)" title="Copy invite link" class="btn-icon text-neutral-600 hover:text-[#641D2D]">
+                  <button @click="copyLink(guest)" title="Copy invite link" data-tip="Copy invite link" class="btn-icon admin-tip text-neutral-600 hover:text-[#641D2D]">
                     <Copy class="w-4 h-4" />
                   </button>
-                  <button @click="openEditModal(guest)" title="Edit guest" class="btn-icon text-neutral-600 hover:text-[#641D2D]">
+                  <button @click="openEditModal(guest)" title="Edit guest" data-tip="Edit guest" class="btn-icon admin-tip text-neutral-600 hover:text-[#641D2D]">
                     <Pencil class="w-4 h-4" />
                   </button>
-                  <button @click="confirmDelete(guest)" title="Delete guest" class="btn-icon text-red-500 hover:text-red-700">
+                  <button @click="confirmDelete(guest)" title="Delete guest" data-tip="Delete guest" class="btn-icon admin-tip admin-tip-right text-red-500 hover:text-red-700">
                     <Trash2 class="w-4 h-4" />
                   </button>
                 </div>

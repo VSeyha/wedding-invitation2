@@ -112,17 +112,17 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <div class="flex items-center justify-end gap-1.5">
-                  <button @click="copyLink(inv)" title="Copy link" class="btn-icon text-neutral-600 hover:text-[#641D2D]" :disabled="inv.status === 'revoked'">
+                  <button @click="copyLink(inv)" title="Copy invite link" data-tip="Copy invite link" class="btn-icon admin-tip text-neutral-600 hover:text-[#641D2D]" :disabled="inv.status === 'revoked'">
                     <Copy class="w-4 h-4" />
                   </button>
-                  <button @click="shareTelegram(inv)" title="Share via Telegram" class="btn-icon text-sky-600 hover:text-sky-700" :disabled="inv.status === 'revoked'">
+                  <button @click="shareTelegram(inv)" title="Share via Telegram" data-tip="Share via Telegram" class="btn-icon admin-tip text-sky-600 hover:text-sky-700" :disabled="inv.status === 'revoked'">
                     <Send class="w-4 h-4" />
                   </button>
-                  <button @click="doAction(inv, inv.status === 'revoked' ? 'activate' : 'revoke')" class="btn-icon" :title="inv.status === 'revoked' ? 'Activate' : 'Revoke'">
+                  <button @click="doAction(inv, inv.status === 'revoked' ? 'activate' : 'revoke')" class="btn-icon admin-tip" :title="inv.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'" :data-tip="inv.status === 'revoked' ? 'Activate invitation' : 'Revoke invitation'">
                     <CheckCircle2 v-if="inv.status === 'revoked'" class="w-4 h-4 text-green-600" />
                     <Ban v-else class="w-4 h-4 text-amber-600" />
                   </button>
-                  <button @click="doAction(inv, 'regenerate')" title="Regenerate link" class="btn-icon text-blue-600 hover:text-blue-800">
+                  <button @click="doAction(inv, 'regenerate')" title="Regenerate new link" data-tip="Regenerate new link" class="btn-icon admin-tip admin-tip-right text-blue-600 hover:text-blue-800">
                     <RefreshCw class="w-4 h-4" />
                   </button>
                 </div>

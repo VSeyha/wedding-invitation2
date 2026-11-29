@@ -327,6 +327,45 @@
     );
     animation: shimmerWave 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
+
+  /* Instant hover tooltip for Admin icon action buttons */
+  .admin-tip {
+    position: relative;
+  }
+  .admin-tip::before {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #3C2925;
+    color: #F7F0E3;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 40;
+  }
+  .admin-tip.admin-tip-right::before {
+    left: auto;
+    right: 0;
+    transform: translateY(4px);
+  }
+  .admin-tip:hover::before,
+  .admin-tip:focus-visible::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .admin-tip.admin-tip-right:hover::before,
+  .admin-tip.admin-tip-right:focus-visible::before {
+    transform: translateY(0);
+  }
 }
 
 /* Reduced motion preference */
