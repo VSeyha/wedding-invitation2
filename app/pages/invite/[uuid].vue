@@ -148,6 +148,7 @@
         <!-- 2. Main Invitation Content (Unveiled seamlessly behind animation) -->
         <main
           class="pb-28 relative transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style="isolation: isolate;"
           :class="{
             'opacity-100': isOpening || hasOpened,
             'translate-y-0 scale-100': isOpening && !hasOpened,

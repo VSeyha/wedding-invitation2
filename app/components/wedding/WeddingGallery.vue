@@ -1,5 +1,5 @@
 <template>
-  <section class="py-12 px-4 max-w-5xl mx-auto" v-if="loading || photos.length">
+  <section class="py-12 px-4 max-w-5xl mx-auto" style="isolation: isolate;" v-if="loading || photos.length">
     <div class="text-center mb-10">
       <div class="text-2xl text-wedding-secondary mb-1">🖼️</div>
       <h2 class="font-khmer-heading text-xl sm:text-2xl text-wedding-heading">
@@ -60,9 +60,9 @@
             <img
               :src="photo.url"
               :alt="photo.alt_text_en || 'Wedding photo'"
-              class="w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-110 relative z-10"
-              :class="loadedImages[photo.id] ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-sm'"
-              :loading="index < 2 ? 'eager' : 'lazy'"
+              class="w-full h-full object-cover transition-opacity duration-500 ease-out sm:group-hover:scale-105 relative z-10"
+              :class="loadedImages[photo.id] ? 'opacity-100' : 'opacity-0'"
+              :loading="index < 6 ? 'eager' : 'lazy'"
               :fetchpriority="index === 0 ? 'high' : 'auto'"
               decoding="async"
               @load="onImageLoad(photo.id)"
@@ -160,12 +160,12 @@
             <img
               :src="photo.url"
               :alt="photo.alt_text_en || 'Wedding photo'"
-              class="block w-full object-cover transition-all duration-700 ease-out group-hover:scale-110 relative z-10"
+              class="block w-full object-cover transition-opacity duration-500 ease-out sm:group-hover:scale-105 relative z-10"
               :class="[
                 effectiveConfig.aspect_ratio === 'natural' ? 'h-auto' : 'h-full',
-                loadedImages[photo.id] ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-sm'
+                loadedImages[photo.id] ? 'opacity-100' : 'opacity-0'
               ]"
-              :loading="index < 3 ? 'eager' : 'lazy'"
+              :loading="index < 6 ? 'eager' : 'lazy'"
               decoding="async"
               @load="onImageLoad(photo.id)"
               @error="onImageError(photo.id)"
@@ -187,7 +187,7 @@
         v-for="(photo, index) in displayedPhotos"
         :key="photo.id"
         @click="openLightbox(index)"
-        class="break-inside-avoid cursor-pointer overflow-hidden relative group"
+        class="break-inside-avoid cursor-pointer overflow-hidden relative group [transform:translateZ(0)]"
         :class="[
           cardStyleClasses,
           masonryItemMarginClass,
@@ -220,12 +220,12 @@
           <img
             :src="photo.url"
             :alt="photo.alt_text_en || 'Wedding photo'"
-            class="block w-full object-cover transition-all duration-700 ease-out group-hover:scale-105"
+            class="block w-full object-cover transition-opacity duration-500 ease-out sm:group-hover:scale-105"
             :class="[
               effectiveConfig.aspect_ratio !== 'natural' ? 'h-full' : 'h-auto',
-              loadedImages[photo.id] ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-sm absolute inset-0'
+              loadedImages[photo.id] ? 'opacity-100' : 'opacity-0 absolute inset-0'
             ]"
-            :loading="index < 3 ? 'eager' : 'lazy'"
+            :loading="index < 6 ? 'eager' : 'lazy'"
             :fetchpriority="index === 0 ? 'high' : 'auto'"
             decoding="async"
             @load="onImageLoad(photo.id)"
@@ -244,7 +244,7 @@
         v-for="(photo, index) in displayedPhotos"
         :key="photo.id"
         @click="openLightbox(index)"
-        class="cursor-pointer overflow-hidden relative group"
+        class="cursor-pointer overflow-hidden relative group [transform:translateZ(0)]"
         :class="[cardStyleClasses, aspectClasses, !loadedImages[photo.id] && !failedImages[photo.id] && effectiveConfig.card_style !== 'glass' ? 'bg-black/5' : '']"
       >
         <!-- Shimmer Placeholder -->
@@ -262,12 +262,12 @@
           <img
             :src="photo.url"
             :alt="photo.alt_text_en || 'Wedding photo'"
-            class="block w-full object-cover transition-all duration-700 ease-out group-hover:scale-110 relative z-10"
+            class="block w-full object-cover transition-opacity duration-500 ease-out sm:group-hover:scale-105 relative z-10"
             :class="[
               effectiveConfig.aspect_ratio === 'natural' ? 'h-auto' : 'h-full',
-              loadedImages[photo.id] ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-sm'
+              loadedImages[photo.id] ? 'opacity-100' : 'opacity-0'
             ]"
-            :loading="index < 3 ? 'eager' : 'lazy'"
+            :loading="index < 6 ? 'eager' : 'lazy'"
             :fetchpriority="index === 0 ? 'high' : 'auto'"
             decoding="async"
             @load="onImageLoad(photo.id)"
