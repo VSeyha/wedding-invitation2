@@ -8,21 +8,37 @@
       isOpening && currentStyle !== 'curtain' ? 'opacity-0 scale-[1.03]' : ''
     ]"
     :style="{
-      background: currentStyle === 'curtain' ? 'transparent' : 'radial-gradient(circle at 50% 35%, var(--wedding-bg, #F7F0E3) 0%, var(--wedding-primary, #641D2D) 130%)',
+      background: currentStyle === 'curtain' ? 'transparent' : 'var(--wedding-bg, #F7F0E3)',
       transitionProperty: currentStyle !== 'curtain' ? 'opacity, transform' : 'none',
       transitionDuration: currentStyle !== 'curtain' ? `${Math.max(Math.min(animDuration * 0.85, 1.4), 0.6)}s` : '0s',
       transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
     }"
   >
-    <!-- Background Texture -->
-    <div
-      v-if="currentStyle !== 'curtain'"
-      class="absolute inset-0 opacity-15 pointer-events-none"
-      :style="{
-        backgroundImage: 'radial-gradient(var(--wedding-secondary, #C9A24A) 1px, transparent 1px)',
-        backgroundSize: '24px 24px'
-      }"
-    ></div>
+    <!-- Invitation-Matched Atmospheric Background (Non-Curtain Styles) -->
+    <template v-if="currentStyle !== 'curtain'">
+      <div
+        class="absolute inset-0 pointer-events-none bg-cover bg-center opening-bg-breathe"
+        :style="openingBackgroundStyle"
+      ></div>
+      <div
+        v-if="openingOverlayStyle.opacity > 0"
+        class="absolute inset-0 pointer-events-none"
+        :style="openingOverlayStyle"
+      ></div>
+      <!-- Soft Vignette + Warm Ceremonial Spotlight -->
+      <div
+        class="absolute inset-0 pointer-events-none"
+        style="background: radial-gradient(circle at 50% 42%, rgba(255, 250, 238, 0.12) 0%, rgba(100, 29, 45, 0.18) 72%, rgba(45, 12, 20, 0.36) 100%);"
+      ></div>
+      <!-- Subtle Gold Micro-Dot Shimmer Texture -->
+      <div
+        class="absolute inset-0 opacity-15 pointer-events-none"
+        :style="{
+          backgroundImage: 'radial-gradient(var(--wedding-secondary, #C9A24A) 1px, transparent 1px)',
+          backgroundSize: '24px 24px'
+        }"
+      ></div>
+    </template>
 
     <!-- ============================================================== -->
     <!-- STYLE 1: ROYAL THEATRICAL CURTAINS (Realistic Draped Velvet)    -->
@@ -421,14 +437,22 @@
     <!-- ============================================================== -->
     <div
       v-else
-      class="w-full h-full relative rounded-none px-4 py-3 sm:px-8 sm:py-6 text-center transform interactive-card select-none border-0 flex flex-col items-center justify-between overflow-hidden shadow-none"
+      class="w-full h-full relative rounded-none px-4 py-3 sm:px-8 sm:py-6 text-center transform interactive-card select-none border-0 flex flex-col items-center justify-between overflow-hidden shadow-none backdrop-blur-[6px]"
       :style="{
-        background: 'linear-gradient(180deg, #FFFDF8 0%, #FAF4E6 45%, #F5EBD4 100%)',
+        background: 'linear-gradient(180deg, rgba(255, 253, 248, 0.78) 0%, rgba(250, 244, 230, 0.70) 48%, rgba(245, 235, 212, 0.80) 100%)',
         transitionProperty: 'transform, opacity',
         transitionDuration: Math.min(animDuration * 0.75, 1.4) + 's'
       }"
       :class="{ 'translate-y-12 opacity-0': isOpening }"
     >
+      <!-- Subtle Ceremonial Golden Sheen & Center Glow -->
+      <div
+        class="absolute inset-0 pointer-events-none"
+        style="background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.04) 45%, transparent 72%);"
+      ></div>
+      <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="opening-gold-sheen"></div>
+      </div>
       <!-- Elegant Outer Gold Border Inset (Full Edge on all screens) -->
       <div class="absolute inset-1.5 sm:inset-3 border border-[#D4AF37]/70 pointer-events-none rounded-none"></div>
       <div class="absolute inset-2.5 sm:inset-4 border border-dashed border-[#D4AF37]/35 pointer-events-none rounded-none"></div>
@@ -880,7 +904,7 @@ import RomdoulFlower from './RomdoulFlower.vue'
 import LotusFlower from './LotusFlower.vue'
 import KhmerKbach from './KhmerKbach.vue'
 import type { WeddingSettings } from '~~/shared/types/wedding'
-import type { OpeningAnimationStyle } from '~~/shared/types/appearance'
+import { PRESET_BACKGROUNDS, type OpeningAnimationStyle } from '~~/shared/types/appearance'
 import { formatKhmerDate, formatEnglishDate, formatKhmerTime, formatEnglishTime } from '~~/app/utils/date'
 
 const props = defineProps<{
@@ -911,6 +935,57 @@ const currentStyle = computed<OpeningAnimationStyle>(() => {
 // Resolve configured duration (in seconds)
 const animDuration = computed(() => {
   return Number(props.appearance?.opening_animation_config?.duration) || 1.6
+})
+
+// Match invitation background configuration for non-curtain opening screens
+const openingBackgroundStyle = computed(() => {
+  const bg = props.appearance?.background_config
+  const c = props.appearance?.theme_config
+
+  if (!bg || bg.type === 'preset' || bg.type === 'image') {
+    let imgUrl = bg?.image_url
+    if (!imgUrl && bg?.preset_name && PRESET_BACKGROUNDS[bg.preset_name]) {
+      imgUrl = PRESET_BACKGROUNDS[bg.preset_name].image_url
+    }
+    if (!imgUrl) {
+      imgUrl = PRESET_BACKGROUNDS['angkor-wat']?.image_url || '/images/backgrounds/angkor-wat.png'
+    }
+
+    return {
+      backgroundImage: `url(${imgUrl})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      opacity: bg?.opacity ?? 1
+    }
+  }
+
+  if (bg.type === 'solid') {
+    return {
+      backgroundColor: bg.overlay_color || c?.bg || 'var(--wedding-bg, #F7F0E3)'
+    }
+  }
+
+  if (bg.type === 'gradient') {
+    const dir = bg.gradient_direction || 'to bottom'
+    const from = bg.gradient_from || c?.bg || '#F7F0E3'
+    const to = bg.gradient_to || c?.primary || '#641D2D'
+    return {
+      background: `linear-gradient(${dir}, ${from}, ${to})`,
+      opacity: bg.opacity ?? 0.85
+    }
+  }
+
+  return {
+    backgroundColor: c?.bg || 'var(--wedding-bg, #F7F0E3)'
+  }
+})
+
+const openingOverlayStyle = computed(() => {
+  const bg = props.appearance?.background_config
+  return {
+    backgroundColor: bg?.overlay_color || '#000000',
+    opacity: bg?.overlay_opacity ?? 0
+  }
 })
 
 // Play royal crystal chime when opening (if sound enabled)
@@ -1262,3 +1337,53 @@ defineExpose({
   }
 })
 </script>
+
+<style scoped>
+@keyframes openingBgBreathe {
+  0%, 100% {
+    transform: scale(1.04);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes openingGoldSheen {
+  0% {
+    transform: translateX(-130%) rotate(18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  55% {
+    transform: translateX(130%) rotate(18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(130%) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+.opening-bg-breathe {
+  animation: openingBgBreathe 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.opening-gold-sheen {
+  position: absolute;
+  top: -30%;
+  left: 0;
+  width: 45%;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 248, 220, 0.22) 50%,
+    transparent 100%
+  );
+  animation: openingGoldSheen 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+</style>
