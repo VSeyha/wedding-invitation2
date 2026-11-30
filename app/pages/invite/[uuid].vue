@@ -26,14 +26,6 @@
         class="absolute inset-0 transition-opacity duration-500 pointer-events-none"
         :style="backgroundOverlayStyle"
       ></div>
-
-      <!-- Layer 3: Existing background animations (fullscreen falling golden leaves / particles) -->
-      <WeddingCanvasBackground
-        v-if="appearanceConfig?.animation_config?.enabled !== false && appearanceConfig?.animation_config?.preset !== 'none'"
-        :absolute="false"
-        :config="appearanceConfig?.animation_config"
-        :theme-colors="appearanceConfig?.theme_config"
-      />
     </div>
 
     <!-- 2. Desktop Side Ambient Backdrop Overlay (Dim & blur side gutters to highlight the central invitation card) -->
@@ -57,6 +49,14 @@
       <!-- Subtle internal contrast tint -->
       <div class="absolute inset-0 bg-black/[0.08] pointer-events-none"></div>
     </div>
+
+    <!-- Layer 3.5: Falling Particle Animation (above background layers z-[2], below content cards z-10) -->
+    <WeddingCanvasBackground
+      v-if="appearanceConfig?.animation_config?.enabled !== false && appearanceConfig?.animation_config?.preset !== 'none'"
+      :absolute="false"
+      :config="appearanceConfig?.animation_config"
+      :theme-colors="appearanceConfig?.theme_config"
+    />
 
     <Transition name="page-fade" mode="out-in">
       <!-- Error State: Invitation Not Found or Revoked -->

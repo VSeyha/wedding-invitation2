@@ -1,7 +1,7 @@
 <template>
   <canvas
     ref="canvasRef"
-    :class="[absolute ? 'absolute inset-0 w-full h-full' : 'fixed inset-0 w-full h-full', 'pointer-events-none z-0']"
+    :class="[absolute ? 'absolute inset-0 w-full h-full z-0' : 'fixed inset-0 w-full h-full z-[5]', 'pointer-events-none']"
     :style="{ opacity: animationConfig.opacity || 0.7 }"
   ></canvas>
 </template>
