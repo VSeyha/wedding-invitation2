@@ -3,7 +3,8 @@
     v-if="!opened && currentStyle !== 'direct'"
     :class="[
       absolute ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50',
-      'flex items-center justify-center p-0 overflow-hidden select-none will-change-transform',
+      'flex items-center justify-center overflow-hidden select-none will-change-transform',
+      currentStyle !== 'curtain' ? 'p-3 sm:p-6' : 'p-0',
       isOpening ? 'pointer-events-none' : '',
       isOpening && currentStyle !== 'curtain' ? 'opacity-0 scale-[1.03]' : ''
     ]"
@@ -433,13 +434,13 @@
 
     <!-- ============================================================== -->
     <!-- STYLE 2, 3, 4, 5: AUTHENTIC CAMBODIAN WEDDING INVITATION COVER  -->
-    <!-- Full-Bleed Edge-to-Edge on Mobile and Desktop Screens          -->
+    <!-- Floating Frosted Card Over Invitation-Matched Scenic Backdrop  -->
     <!-- ============================================================== -->
     <div
       v-else
-      class="w-full h-full relative rounded-none px-4 py-3 sm:px-8 sm:py-6 text-center transform interactive-card select-none border-0 flex flex-col items-center justify-between overflow-hidden shadow-none backdrop-blur-[6px]"
+      class="w-full max-w-[420px] sm:max-w-[460px] max-h-[92dvh] relative rounded-3xl px-4 py-4 sm:px-7 sm:py-6 text-center transform interactive-card select-none border border-[#D4AF37]/65 flex flex-col items-center justify-between overflow-y-auto overflow-x-hidden shadow-[0_24px_64px_rgba(15,8,4,0.42)] backdrop-blur-md"
       :style="{
-        background: 'linear-gradient(180deg, rgba(255, 253, 248, 0.78) 0%, rgba(250, 244, 230, 0.70) 48%, rgba(245, 235, 212, 0.80) 100%)',
+        background: 'linear-gradient(180deg, rgba(255, 253, 248, 0.84) 0%, rgba(250, 244, 230, 0.78) 48%, rgba(245, 235, 212, 0.86) 100%)',
         transitionProperty: 'transform, opacity',
         transitionDuration: Math.min(animDuration * 0.75, 1.4) + 's'
       }"
@@ -450,24 +451,24 @@
         class="absolute inset-0 pointer-events-none"
         style="background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.04) 45%, transparent 72%);"
       ></div>
-      <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none overflow-hidden rounded-3xl">
         <div class="opening-gold-sheen"></div>
       </div>
-      <!-- Elegant Outer Gold Border Inset (Full Edge on all screens) -->
-      <div class="absolute inset-1.5 sm:inset-3 border border-[#D4AF37]/70 pointer-events-none rounded-none"></div>
-      <div class="absolute inset-2.5 sm:inset-4 border border-dashed border-[#D4AF37]/35 pointer-events-none rounded-none"></div>
+      <!-- Elegant Outer Gold Border Inset -->
+      <div class="absolute inset-2 sm:inset-3 border border-[#D4AF37]/70 pointer-events-none rounded-2xl"></div>
+      <div class="absolute inset-3 sm:inset-4 border border-dashed border-[#D4AF37]/35 pointer-events-none rounded-xl"></div>
 
-      <!-- 4 Royal Khmer Kbach Corners at Screen Edges -->
-      <div class="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 pointer-events-none opacity-85 z-20">
+      <!-- 4 Royal Khmer Kbach Corners -->
+      <div class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 pointer-events-none opacity-85 z-20">
         <KhmerKbach :size="24" type="corner" position="top-left" />
       </div>
-      <div class="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 pointer-events-none opacity-85 z-20">
+      <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 pointer-events-none opacity-85 z-20">
         <KhmerKbach :size="24" type="corner" position="top-right" />
       </div>
-      <div class="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 pointer-events-none opacity-85 z-20">
+      <div class="absolute bottom-2.5 left-2.5 sm:bottom-3.5 sm:left-3.5 pointer-events-none opacity-85 z-20">
         <KhmerKbach :size="24" type="corner" position="bottom-left" />
       </div>
-      <div class="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3 pointer-events-none opacity-85 z-20">
+      <div class="absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 pointer-events-none opacity-85 z-20">
         <KhmerKbach :size="24" type="corner" position="bottom-right" />
       </div>
 
