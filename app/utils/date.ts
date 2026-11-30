@@ -34,6 +34,43 @@ export function toKhmerDigits(num: number | string): string {
   return String(num).replace(/\d/g, (d) => KHMER_DIGITS[parseInt(d, 10)] ?? d)
 }
 
+const CAMBODIA_TZ = 'Asia/Phnom_Penh'
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6
+}
+
+function getCambodiaParts(d: Date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: CAMBODIA_TZ,
+    weekday: 'short',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    hourCycle: 'h23'
+  }).formatToParts(d)
+
+  const map: Record<string, string> = {}
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = p.value
+  }
+  return {
+    dayOfWeek: WEEKDAY_INDEX[map.weekday || ''] ?? d.getDay(),
+    year: Number(map.year || d.getFullYear()),
+    monthIndex: Number(map.month || d.getMonth() + 1) - 1,
+    day: Number(map.day || d.getDate()),
+    hours: Number(map.hour ?? d.getHours()) % 24,
+    minutes: Number(map.minute ?? d.getMinutes())
+  }
+}
+
 /**
  * Format a date string or Date object into traditional Khmer wedding style:
  * e.g. "ថ្ងៃសុក្រ ទី១៥ ខែមករា ឆ្នាំ២០២៧"
@@ -43,10 +80,11 @@ export function formatKhmerDate(dateInput: string | Date | null | undefined): st
   const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
   if (isNaN(d.getTime())) return 'ថ្ងៃសៅរ៍ ទី១៦ ខែមករា ឆ្នាំ២០២៧'
 
-  const dayOfWeek = KHMER_DAYS[d.getDay()]
-  const dayOfMonth = toKhmerDigits(d.getDate())
-  const month = KHMER_MONTHS[d.getMonth()]
-  const year = toKhmerDigits(d.getFullYear())
+  const p = getCambodiaParts(d)
+  const dayOfWeek = KHMER_DAYS[p.dayOfWeek]
+  const dayOfMonth = toKhmerDigits(p.day)
+  const month = KHMER_MONTHS[p.monthIndex]
+  const year = toKhmerDigits(p.year)
 
   return `${dayOfWeek} ទី${dayOfMonth} ${month} ឆ្នាំ${year}`
 }
@@ -61,6 +99,7 @@ export function formatEnglishDate(dateInput: string | Date | null | undefined): 
   if (isNaN(d.getTime())) return 'Saturday, January 16, 2027'
 
   return d.toLocaleDateString('en-US', {
+    timeZone: CAMBODIA_TZ,
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -84,8 +123,7 @@ export function formatKhmerTime(dateInput: string | Date | null | undefined): st
   const d = new Date(dateInput)
   if (Number.isNaN(d.getTime())) return 'វេលាម៉ោង ៥:០០ ល្ងាច'
 
-  const hours = d.getHours()
-  const minutes = d.getMinutes()
+  const { hours, minutes } = getCambodiaParts(d)
   const period = hours < 12 ? 'ព្រឹក' : hours < 17 ? 'រសៀល' : hours < 20 ? 'ល្ងាច' : 'យប់'
   const h12 = hours % 12 || 12
   const mm = String(minutes).padStart(2, '0')
@@ -103,6 +141,7 @@ export function formatEnglishTime(dateInput: string | Date | null | undefined): 
   if (Number.isNaN(d.getTime())) return 'at 5:00 PM'
 
   return 'at ' + d.toLocaleTimeString('en-US', {
+    timeZone: CAMBODIA_TZ,
     hour: 'numeric',
     minute: '2-digit',
     hour12: true
