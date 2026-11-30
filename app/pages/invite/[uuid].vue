@@ -292,10 +292,10 @@
       <!-- Floating Bottom Invitation Map Navigation Bar -->
       <nav
         aria-label="Invitation sections"
-        class="pointer-events-auto absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 max-w-[calc(100%-1.5rem)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        class="pointer-events-auto absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1.25rem)] sm:w-auto max-w-[440px] sm:max-w-[calc(100%-2rem)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
         :class="hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'"
       >
-        <div class="flex items-center gap-1 px-1.5 py-1.5 rounded-full bg-[#FFFDF9]/95 backdrop-blur-md border border-wedding-secondary/60 shadow-[0_10px_30px_rgba(100,29,45,0.22)] overflow-x-auto scrollbar-none">
+        <div class="flex items-center justify-between sm:justify-center gap-0.5 sm:gap-1 px-1.5 py-1.5 rounded-full bg-[#FFFDF9]/95 backdrop-blur-md border border-wedding-secondary/60 shadow-[0_10px_30px_rgba(100,29,45,0.22)]">
           <button
             v-for="item in navSections"
             :key="item.id"
@@ -303,17 +303,17 @@
             @click="scrollToSection(item.id)"
             :aria-label="isKhmer ? item.labelKm : item.labelEn"
             :title="isKhmer ? item.labelKm : item.labelEn"
-            class="flex items-center gap-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer shrink-0"
+            class="flex items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer shrink-0"
             :class="activeSection === item.id
-              ? 'bg-wedding-primary text-wedding-bg px-3 py-1.5 shadow-sm font-semibold'
-              : 'text-wedding-primary/75 hover:text-wedding-primary hover:bg-wedding-secondary/15 px-2.5 py-1.5'"
+              ? 'gap-1 sm:gap-1.5 bg-wedding-primary text-wedding-bg px-2.5 sm:px-3 py-1.5 shadow-sm font-semibold'
+              : 'gap-0 text-wedding-primary/75 hover:text-wedding-primary hover:bg-wedding-secondary/15 px-1.5 sm:px-2.5 py-1.5'"
           >
             <component :is="item.icon" class="w-3.5 h-3.5 shrink-0" />
             <span
-              class="text-[11px] whitespace-nowrap overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              class="text-[10px] sm:text-[11px] whitespace-nowrap overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
               :class="[
                 isKhmer ? 'font-khmer-body' : 'font-en-body',
-                activeSection === item.id ? 'max-w-[90px] opacity-100' : 'max-w-0 opacity-0'
+                activeSection === item.id ? 'max-w-[76px] sm:max-w-[90px] opacity-100' : 'max-w-0 opacity-0'
               ]"
             >
               {{ isKhmer ? item.labelKm : item.labelEn }}
