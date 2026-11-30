@@ -69,5 +69,24 @@
     "saved": "Successfully saved",
     "publish": "Publish to Public",
     "published": "Theme Published"
+  },
+  "wishes": {
+    "title": "Wedding Wishes & Blessings",
+    "subtitle": "Leave a heartfelt blessing for the newlyweds",
+    "quick_presets": "Quick Blessings",
+    "your_name": "Your Name",
+    "name_placeholder": "Enter your name",
+    "your_message": "Your Wish",
+    "message_placeholder": "Write your warm wishes for the couple...",
+    "public_note": "Your wish will appear on the wishes wall",
+    "send_btn": "Send Wish",
+    "sending": "Sending...",
+    "wall_title": "Wishes Wall",
+    "count_label": "Wishes",
+    "empty": "Be the first to send a wedding blessing!",
+    "sent_success": "Thank you! Your wedding wish has been posted.",
+    "send_error": "Could not send wish. Please try again.",
+    "prev": "Prev",
+    "next": "Next"
   }
 }

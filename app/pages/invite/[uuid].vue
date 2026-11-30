@@ -204,6 +204,14 @@
             />
           </div>
 
+          <!-- Wedding Wishes & Blessings Wall -->
+          <div id="sec-wishes" class="scroll-reveal scroll-mt-24">
+            <WeddingWishes
+              :token="token"
+              :guest-name="invitation?.guest_name || ''"
+            />
+          </div>
+
           <!-- Footer -->
           <footer class="mt-16 text-center text-xs text-wedding-text/60 font-en-heading pb-8 px-4">
             <p class="mb-1">With Love & Gratitude</p>
@@ -344,6 +352,7 @@ import WeddingCanvasBackground from '~~/app/components/wedding/WeddingCanvasBack
 import WeddingOpeningAnimation from '~~/app/components/wedding/WeddingOpeningAnimation.vue'
 import WeddingHero from '~~/app/components/wedding/WeddingHero.vue'
 import WeddingRSVP from '~~/app/components/wedding/WeddingRSVP.vue'
+import WeddingWishes from '~~/app/components/wedding/WeddingWishes.vue'
 import RomdoulFlower from '~~/app/components/wedding/RomdoulFlower.vue'
 import KhmerKbach from '~~/app/components/wedding/KhmerKbach.vue'
 
@@ -358,7 +367,7 @@ const WeddingGift = defineAsyncComponent(() => import('~~/app/components/wedding
 
 import { formatKhmerDate, formatEnglishDate, formatKhmerTime } from '~~/app/utils/date'
 import { PRESET_BACKGROUNDS } from '~~/shared/types/appearance'
-import { Home, Heart, CalendarClock, MapPin, Images, Gift, MailCheck } from 'lucide-vue-next'
+import { Home, Heart, CalendarClock, MapPin, Images, Gift, MailCheck, MessageSquareHeart } from 'lucide-vue-next'
 
 import type { WeddingSettings } from '~~/shared/types/wedding'
 import type { WeddingProgramme as ProgrammeType, WeddingPhoto } from '~~/shared/types/programme'
@@ -520,6 +529,7 @@ const navSections = computed(() => {
     items.push({ id: 'sec-gift', labelKm: 'ចំណងដៃ', labelEn: 'Gift', icon: Gift })
   }
   items.push({ id: 'sec-rsvp', labelKm: 'បញ្ជាក់', labelEn: 'RSVP', icon: MailCheck })
+  items.push({ id: 'sec-wishes', labelKm: 'ជូនពរ', labelEn: 'Wishes', icon: MessageSquareHeart })
   return items
 })
 
