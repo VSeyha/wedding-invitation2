@@ -43,13 +43,39 @@
         </p>
       </div>
 
+      <!-- KHQR Account Switcher (Visible when a Second KHQR is enabled) -->
+      <div v-if="hasSecondaryKhqr" class="flex justify-center mb-5">
+        <div class="inline-flex items-center p-1 rounded-full bg-[#FAF0E6] border border-[#E5C77A]/60 shadow-inner gap-1">
+          <button
+            type="button"
+            @click="selectKhqr(0)"
+            class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer font-khmer-body"
+            :class="selectedKhqrIndex === 0
+              ? 'bg-wedding-primary text-wedding-bg shadow-sm'
+              : 'text-wedding-primary/75 hover:text-wedding-primary'"
+          >
+            {{ activeGiftInfo.primary_label || activeGiftInfo.bank_name || 'KHQR 1' }}
+          </button>
+          <button
+            type="button"
+            @click="selectKhqr(1)"
+            class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer font-khmer-body"
+            :class="selectedKhqrIndex === 1
+              ? 'bg-wedding-primary text-wedding-bg shadow-sm'
+              : 'text-wedding-primary/75 hover:text-wedding-primary'"
+          >
+            {{ activeGiftInfo.secondary_qr?.label || activeGiftInfo.secondary_qr?.bank_name || 'KHQR 2' }}
+          </button>
+        </div>
+      </div>
+
       <!-- KHQR Display Card (Uploaded file already contains KHQR header, name, and QR) -->
       <div class="max-w-[320px] mx-auto mb-8 bg-white/95 rounded-3xl border-2 border-[#E5C77A]/40 shadow-lg p-4 sm:p-5 interactive-card cursor-pointer">
         <!-- The uploaded KHQR Card Image -->
         <div class="w-full rounded-2xl overflow-hidden bg-white shadow-inner border border-gray-100 flex items-center justify-center">
           <img
-            v-if="activeGiftInfo.qr_code_url"
-            :src="activeGiftInfo.qr_code_url"
+            v-if="currentKhqrAccount.qr_code_url"
+            :src="currentKhqrAccount.qr_code_url"
             alt="KHQR Payment"
             loading="lazy"
             decoding="async"
@@ -80,12 +106,12 @@
 
         <!-- Bank & Account Name -->
         <div class="font-khmer-heading text-lg sm:text-xl text-wedding-primary">
-          {{ activeGiftInfo.bank_name || 'ABA Bank' }} ({{ activeGiftInfo.account_name_km || 'វ៉ែត សីហា & ស ណារី' }})
+          {{ currentKhqrAccount.bank_name || 'ABA Bank' }} ({{ currentKhqrAccount.account_name_km || 'វ៉ែត សីហា & ស ណារី' }})
         </div>
 
         <!-- Account Number -->
         <div class="font-mono text-2xl sm:text-3xl font-bold tracking-widest text-wedding-heading">
-          {{ activeGiftInfo.account_number || '007 342 922' }}
+          {{ currentKhqrAccount.account_number || '007 342 922' }}
         </div>
 
         <!-- Copy Account Number Button -->
@@ -97,7 +123,7 @@
             :class="{ 'ring-4 ring-emerald-400/50 !bg-emerald-700': isCopied }"
           >
             <span>{{ isCopied ? '✨' : '📋' }}</span>
-            <span>{{ isCopied ? '✓ បានចម្លងលេខគណនីរួចរាល់!' : `ចម្លងលេខគណនី ${activeGiftInfo.bank_name || 'ABA'}` }}</span>
+            <span>{{ isCopied ? '✓ បានចម្លងលេខគណនីរួចរាល់!' : `ចម្លងលេខគណនី ${currentKhqrAccount.bank_name || 'ABA'}` }}</span>
           </button>
         </div>
 
@@ -121,6 +147,7 @@ const props = defineProps<{
 }>()
 
 const isCopied = ref(false)
+const selectedKhqrIndex = ref<0 | 1>(0)
 
 const DEFAULT_GIFT_INFO: WeddingGiftInfo = {
   enabled: true,
@@ -143,8 +170,38 @@ const activeGiftInfo = computed(() => {
   return DEFAULT_GIFT_INFO
 })
 
+const hasSecondaryKhqr = computed(() => {
+  const sec = activeGiftInfo.value.secondary_qr
+  return Boolean(sec?.enabled && (sec?.qr_code_url || sec?.account_number))
+})
+
+const currentKhqrAccount = computed(() => {
+  if (selectedKhqrIndex.value === 1 && hasSecondaryKhqr.value && activeGiftInfo.value.secondary_qr) {
+    const sec = activeGiftInfo.value.secondary_qr
+    return {
+      qr_code_url: sec.qr_code_url || '',
+      account_name_en: sec.account_name_en || '',
+      bank_name: sec.bank_name || '',
+      account_name_km: sec.account_name_km || '',
+      account_number: sec.account_number || ''
+    }
+  }
+  return {
+    qr_code_url: activeGiftInfo.value.qr_code_url,
+    account_name_en: activeGiftInfo.value.account_name_en,
+    bank_name: activeGiftInfo.value.bank_name,
+    account_name_km: activeGiftInfo.value.account_name_km,
+    account_number: activeGiftInfo.value.account_number
+  }
+})
+
+const selectKhqr = (index: 0 | 1) => {
+  selectedKhqrIndex.value = index
+  isCopied.value = false
+}
+
 const copyAccountNumber = async () => {
-  const num = activeGiftInfo.value.account_number || '007 342 922'
+  const num = currentKhqrAccount.value.account_number || '007 342 922'
   const cleanNum = num.replace(/\s+/g, '')
   try {
     await navigator.clipboard.writeText(cleanNum)

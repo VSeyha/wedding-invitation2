@@ -11,15 +11,27 @@ export const storyMilestoneSchema = z.object({
   description_en: z.string().default('')
 })
 
+export const secondaryKhqrSchema = z.object({
+  enabled: z.boolean().default(false),
+  label: z.string().optional().default(''),
+  qr_code_url: z.string().optional().default(''),
+  account_name_en: z.string().optional().default(''),
+  bank_name: z.string().optional().default(''),
+  account_name_km: z.string().optional().default(''),
+  account_number: z.string().optional().default('')
+})
+
 export const weddingGiftInfoSchema = z.object({
   enabled: z.boolean().default(true),
+  primary_label: z.string().optional().default(''),
   qr_code_url: z.string().optional().default(''),
   account_name_en: z.string().optional().default(''),
   bank_name: z.string().optional().default(''),
   account_name_km: z.string().optional().default(''),
   account_number: z.string().optional().default(''),
   message_km: z.string().optional().default(''),
-  message_en: z.string().optional().default('')
+  message_en: z.string().optional().default(''),
+  secondary_qr: secondaryKhqrSchema.optional().nullable()
 })
 
 // ============================================================

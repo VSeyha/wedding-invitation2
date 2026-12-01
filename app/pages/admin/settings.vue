@@ -227,6 +227,10 @@
           <!-- Bank Account Details -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
+              <label class="form-label">KHQR #1 Tab Label (Optional)</label>
+              <input v-model="form.gift_info.primary_label" class="input-field" placeholder="e.g. ABA (USD) or Groom" />
+            </div>
+            <div>
               <label class="form-label">KHQR Account Name (English)</label>
               <input v-model="form.gift_info.account_name_en" class="input-field font-mono uppercase" placeholder="e.g. SEYHA VET" />
             </div>
@@ -238,7 +242,7 @@
               <label class="form-label">Account Name (Khmer)</label>
               <input v-model="form.gift_info.account_name_km" class="input-field font-khmer-heading" placeholder="e.g. វ៉េត សីហា & ស ណារី" />
             </div>
-            <div>
+            <div class="sm:col-span-2">
               <label class="form-label">Bank Account Number</label>
               <input v-model="form.gift_info.account_number" class="input-field font-mono font-bold" placeholder="e.g. 007 342 922" />
             </div>
@@ -247,6 +251,70 @@
           <div>
             <label class="form-label">Intro Greeting Note (Khmer)</label>
             <textarea v-model="form.gift_info.message_km" rows="2" class="input-field font-khmer-body text-xs" />
+          </div>
+
+          <!-- Second KHQR / Bank Account (Optional) -->
+          <div v-if="form.gift_info.secondary_qr" class="pt-4 mt-4 border-t border-[#C9A24A]/20 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#641D2D]">
+                  Second KHQR / Bank Account (Optional)
+                </h3>
+                <p class="text-[11px] text-[#3C2925]/60">Add a second KHQR (e.g. KHR account, ACLEDA, or Bride/Groom account).</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer relative">
+                <input type="checkbox" v-model="form.gift_info.secondary_qr.enabled" class="sr-only peer" />
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#641D2D]"></div>
+                <span class="ml-2 text-xs font-medium text-[#3C2925]">{{ form.gift_info.secondary_qr.enabled ? 'Enabled' : 'Disabled' }}</span>
+              </label>
+            </div>
+
+            <div v-if="form.gift_info.secondary_qr.enabled" class="space-y-4">
+              <div class="p-4 rounded-xl border border-[#C9A24A]/30 bg-[#F7F0E3]/30 flex flex-col sm:flex-row items-center gap-5">
+                <div class="w-32 h-32 rounded-xl border-2 border-[#C9A24A] bg-white p-1 overflow-hidden shadow flex items-center justify-center flex-shrink-0 relative">
+                  <img v-if="form.gift_info.secondary_qr.qr_code_url" :src="form.gift_info.secondary_qr.qr_code_url" alt="Secondary QR" class="w-full h-full object-contain" />
+                  <div v-else class="text-center p-2 text-xs text-gray-400">
+                    <QrCode class="w-8 h-8 mx-auto mb-1 text-gray-400" />
+                    <span>No QR Uploaded</span>
+                  </div>
+                </div>
+                <div class="flex-1 text-center sm:text-left space-y-2">
+                  <div class="text-xs font-bold text-[#641D2D]">Second KHQR Code Image</div>
+                  <p class="text-[11px] text-[#3C2925]/70">Upload your second Bakong / ABA / ACLEDA KHQR image.</p>
+                  <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                    <label class="btn-secondary text-xs cursor-pointer py-1.5 px-3 inline-flex items-center gap-1.5">
+                      <Upload class="w-3.5 h-3.5" />
+                      <span>{{ uploadingSecondaryQr ? 'Optimizing & Uploading...' : 'Upload Second KHQR' }}</span>
+                      <input type="file" accept="image/*" class="hidden" @change="uploadQrCode($event, 'secondary')" :disabled="uploadingSecondaryQr" />
+                    </label>
+                    <button v-if="form.gift_info.secondary_qr.qr_code_url" type="button" @click="form.gift_info.secondary_qr.qr_code_url = ''" class="text-xs text-red-600 hover:underline cursor-pointer">Remove QR</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="form-label">KHQR #2 Tab Label (Optional)</label>
+                  <input v-model="form.gift_info.secondary_qr.label" class="input-field" placeholder="e.g. ABA (KHR) or ACLEDA" />
+                </div>
+                <div>
+                  <label class="form-label">Account Name (English)</label>
+                  <input v-model="form.gift_info.secondary_qr.account_name_en" class="input-field font-mono uppercase" placeholder="e.g. NARY SAR" />
+                </div>
+                <div>
+                  <label class="form-label">Bank Name</label>
+                  <input v-model="form.gift_info.secondary_qr.bank_name" class="input-field" placeholder="e.g. ACLEDA Bank" />
+                </div>
+                <div>
+                  <label class="form-label">Account Name (Khmer)</label>
+                  <input v-model="form.gift_info.secondary_qr.account_name_km" class="input-field font-khmer-heading" placeholder="e.g. ស ណារី" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="form-label">Bank Account Number</label>
+                  <input v-model="form.gift_info.secondary_qr.account_number" class="input-field font-mono font-bold" placeholder="e.g. 012 345 678" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -311,6 +379,7 @@ const uploadingGroom = ref(false)
 const uploadingBride = ref(false)
 const uploadingOg = ref(false)
 const uploadingQr = ref(false)
+const uploadingSecondaryQr = ref(false)
 const successMsg = ref('')
 const errorMsg = ref('')
 
@@ -345,15 +414,27 @@ const DEFAULT_STORY_TEMPLATE: StoryMilestone[] = [
   }
 ]
 
+const DEFAULT_SECONDARY_QR = {
+  enabled: false,
+  label: '',
+  qr_code_url: '',
+  account_name_en: '',
+  bank_name: '',
+  account_name_km: '',
+  account_number: ''
+}
+
 const DEFAULT_GIFT_INFO: WeddingGiftInfo = {
   enabled: true,
+  primary_label: '',
   qr_code_url: '/images/khqr-default.jpg',
   account_name_en: 'SEYHA VET',
   bank_name: 'ABA Bank',
   account_name_km: 'វ៉ែត សីហា & ស ណារី',
   account_number: '007 342 922',
   message_km: 'សម្រាប់ឯកឧត្តម លោកជំទាវ លោក លោកស្រី និងភ្ញៀវកិត្តិយសទាំងអស់ ដែលមានបំណងចូលរួមចំណងដៃតាមរយៈការស្កេន KHQR ឬផ្ទេរប្រាក់តាមគណនីធនាគារ',
-  message_en: 'For guests who wish to send wedding blessings and digital gifts via KHQR or bank transfer.'
+  message_en: 'For guests who wish to send wedding blessings and digital gifts via KHQR or bank transfer.',
+  secondary_qr: { ...DEFAULT_SECONDARY_QR }
 }
 
 const form = ref<{
@@ -472,12 +553,13 @@ const uploadCouplePhoto = async (e: Event, role: 'groom' | 'bride' | 'og') => {
   }
 }
 
-const uploadQrCode = async (e: Event) => {
+const uploadQrCode = async (e: Event, target: 'primary' | 'secondary' = 'primary') => {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
 
-  uploadingQr.value = true
+  if (target === 'secondary') uploadingSecondaryQr.value = true
+  else uploadingQr.value = true
   const token = await getToken()
 
   try {
@@ -500,13 +582,18 @@ const uploadQrCode = async (e: Event) => {
 
     const uploadedUrl = res?.data?.url
     if (uploadedUrl) {
-      form.value.gift_info.qr_code_url = uploadedUrl
+      if (target === 'secondary' && form.value.gift_info.secondary_qr) {
+        form.value.gift_info.secondary_qr.qr_code_url = uploadedUrl
+      } else {
+        form.value.gift_info.qr_code_url = uploadedUrl
+      }
     }
   } catch (err: any) {
     console.error('QR upload error:', err)
     errorMsg.value = `Failed to upload QR code: ${err?.data?.statusMessage || err.message}`
   } finally {
-    uploadingQr.value = false
+    if (target === 'secondary') uploadingSecondaryQr.value = false
+    else uploadingQr.value = false
     input.value = ''
   }
 }
@@ -529,11 +616,20 @@ onMounted(async () => {
       bride_photo_url: data.bride_photo_url || '',
       og_image_url: data.og_image_url || '',
       our_story: (data.our_story && data.our_story.length > 0) ? data.our_story : JSON.parse(JSON.stringify(DEFAULT_STORY_TEMPLATE)),
-      gift_info: data.gift_info ? { ...DEFAULT_GIFT_INFO, ...data.gift_info } : { ...DEFAULT_GIFT_INFO }
+      gift_info: data.gift_info
+        ? {
+            ...DEFAULT_GIFT_INFO,
+            ...data.gift_info,
+            secondary_qr: {
+              ...DEFAULT_SECONDARY_QR,
+              ...(data.gift_info.secondary_qr || {})
+            }
+          }
+        : { ...DEFAULT_GIFT_INFO, secondary_qr: { ...DEFAULT_SECONDARY_QR } }
     })
   } else {
     form.value.our_story = JSON.parse(JSON.stringify(DEFAULT_STORY_TEMPLATE))
-    form.value.gift_info = { ...DEFAULT_GIFT_INFO }
+    form.value.gift_info = { ...DEFAULT_GIFT_INFO, secondary_qr: { ...DEFAULT_SECONDARY_QR } }
   }
   loading.value = false
 })

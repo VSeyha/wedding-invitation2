@@ -6,8 +6,19 @@ export interface StoryMilestone {
   description_en: string
 }
 
+export interface SecondaryKhqrAccount {
+  enabled: boolean
+  label?: string
+  qr_code_url: string
+  account_name_en: string
+  bank_name: string
+  account_name_km: string
+  account_number: string
+}
+
 export interface WeddingGiftInfo {
   enabled: boolean
+  primary_label?: string
   qr_code_url: string
   account_name_en: string
   bank_name: string
@@ -15,6 +26,7 @@ export interface WeddingGiftInfo {
   account_number: string
   message_km?: string
   message_en?: string
+  secondary_qr?: SecondaryKhqrAccount | null
 }
 
 export interface GalleryConfig {
