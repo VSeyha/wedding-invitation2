@@ -1,6 +1,6 @@
 {
-  "layout": "masonry",
-  "columns_mobile": 1,
+  "layout": "featured",
+  "columns_mobile": 3,
   "columns_desktop": 3,
   "aspect_ratio": "square",
   "card_style": "minimal",
