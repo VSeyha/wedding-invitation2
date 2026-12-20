@@ -55,39 +55,104 @@
       </div>
     </div>
 
+    <!-- RSVP Response Progress Summary -->
+    <div
+      v-if="!loadingStats && stats.total_guests > 0"
+      class="bg-white p-5 rounded-2xl border border-[#C9A24A]/30 shadow-sm mb-8"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#641D2D]">RSVP &amp; Engagement Progress</h2>
+          <p class="text-xs text-[#3C2925]/65">
+            {{ openRate }}% opened invitations · {{ responseRate }}% responded ({{ stats.attending + stats.not_attending }} / {{ stats.total_guests }})
+          </p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-medium">
+          <span class="inline-flex items-center gap-1.5 text-emerald-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Attending ({{ attendingPct }}%)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-rose-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            Declined ({{ declinedPct }}%)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-amber-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+            Pending ({{ pendingPct }}%)
+          </span>
+        </div>
+      </div>
+      <div class="w-full h-3 rounded-full bg-[#F7F0E3] overflow-hidden flex">
+        <div
+          class="h-full bg-emerald-500 transition-all duration-500"
+          :style="{ width: `${attendingPct}%` }"
+        ></div>
+        <div
+          class="h-full bg-rose-400 transition-all duration-500"
+          :style="{ width: `${declinedPct}%` }"
+        ></div>
+        <div
+          class="h-full bg-amber-300 transition-all duration-500"
+          :style="{ width: `${pendingPct}%` }"
+        ></div>
+      </div>
+    </div>
+
     <!-- Quick Navigation Shortcuts -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
       <NuxtLink
         to="/admin/guests"
         class="p-5 rounded-2xl bg-white border border-[#C9A24A]/30 hover:border-[#641D2D] hover:shadow-md transition-all shadow-sm group"
       >
-        <div class="w-12 h-12 rounded-xl bg-[#641D2D]/10 text-[#641D2D] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-          <Users class="w-6 h-6" />
+        <div class="w-11 h-11 rounded-xl bg-[#641D2D]/10 text-[#641D2D] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <Users class="w-5 h-5" />
         </div>
         <h3 class="font-bold text-sm text-[#641D2D]">Manage Guests</h3>
-        <p class="text-xs text-[#3C2925]/70 mt-1">Add guest names and copy invitation links for sharing on Telegram.</p>
+        <p class="text-xs text-[#3C2925]/70 mt-1">Add guests and copy invitation links for Telegram.</p>
       </NuxtLink>
 
       <NuxtLink
         to="/admin/rsvps"
         class="p-5 rounded-2xl bg-white border border-[#C9A24A]/30 hover:border-[#641D2D] hover:shadow-md transition-all shadow-sm group"
       >
-        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-          <CheckSquare class="w-6 h-6" />
+        <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <CheckSquare class="w-5 h-5" />
         </div>
         <h3 class="font-bold text-sm text-[#641D2D]">Check RSVPs</h3>
-        <p class="text-xs text-[#3C2925]/70 mt-1">Review guest responses and export attendee tables to CSV.</p>
+        <p class="text-xs text-[#3C2925]/70 mt-1">Review responses and export attendee tables to CSV.</p>
       </NuxtLink>
 
       <NuxtLink
         to="/admin/appearance"
         class="p-5 rounded-2xl bg-white border border-[#C9A24A]/30 hover:border-[#641D2D] hover:shadow-md transition-all shadow-sm group"
       >
-        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-700 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-          <Palette class="w-6 h-6" />
+        <div class="w-11 h-11 rounded-xl bg-purple-500/10 text-purple-700 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <Palette class="w-5 h-5" />
         </div>
-        <h3 class="font-bold text-sm text-[#641D2D]">Theme & Animations</h3>
-        <p class="text-xs text-[#3C2925]/70 mt-1">Customize Khmer traditional colors, falling petals, and preview on mobile.</p>
+        <h3 class="font-bold text-sm text-[#641D2D]">Theme &amp; Animations</h3>
+        <p class="text-xs text-[#3C2925]/70 mt-1">Customize colors, falling petals, and opening styles.</p>
+      </NuxtLink>
+
+      <NuxtLink
+        to="/admin/gallery"
+        class="p-5 rounded-2xl bg-white border border-[#C9A24A]/30 hover:border-[#641D2D] hover:shadow-md transition-all shadow-sm group"
+      >
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <Images class="w-5 h-5" />
+        </div>
+        <h3 class="font-bold text-sm text-[#641D2D]">Photo Gallery</h3>
+        <p class="text-xs text-[#3C2925]/70 mt-1">Upload, reorder, and customize wedding photo layouts.</p>
+      </NuxtLink>
+
+      <NuxtLink
+        to="/admin/settings"
+        class="p-5 rounded-2xl bg-white border border-[#C9A24A]/30 hover:border-[#641D2D] hover:shadow-md transition-all shadow-sm group"
+      >
+        <div class="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-700 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <Settings class="w-5 h-5" />
+        </div>
+        <h3 class="font-bold text-sm text-[#641D2D]">Settings &amp; KHQR</h3>
+        <p class="text-xs text-[#3C2925]/70 mt-1">Update couple info, venue, date, and KHQR gift cards.</p>
       </NuxtLink>
     </div>
   </div>
@@ -104,7 +169,9 @@ import {
   Clock,
   Sparkles,
   CheckSquare,
-  Palette
+  Palette,
+  Images,
+  Settings
 } from 'lucide-vue-next'
 
 definePageMeta({
@@ -123,6 +190,13 @@ const stats = ref({
   not_attending: 0,
   pending: 0
 })
+
+const safeTotal = computed(() => Math.max(stats.value.total_guests || 0, 1))
+const openRate = computed(() => Math.min(100, Math.round(((stats.value.invitations_opened || 0) / safeTotal.value) * 100)))
+const responseRate = computed(() => Math.min(100, Math.round((((stats.value.attending || 0) + (stats.value.not_attending || 0)) / safeTotal.value) * 100)))
+const attendingPct = computed(() => Math.min(100, Math.round(((stats.value.attending || 0) / safeTotal.value) * 100)))
+const declinedPct = computed(() => Math.min(100, Math.round(((stats.value.not_attending || 0) / safeTotal.value) * 100)))
+const pendingPct = computed(() => Math.max(0, 100 - attendingPct.value - declinedPct.value))
 
 const statCards = computed(() => [
   {

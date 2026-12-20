@@ -73,6 +73,15 @@
           <p class="text-sm text-wedding-text/80 font-khmer-body">
             {{ errorState === 410 ? t('invitation.revoked_desc') : t('invitation.not_found_desc') }}
           </p>
+          <button
+            v-if="errorState !== 410"
+            type="button"
+            @click="loadInvitationData"
+            class="mt-5 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-wedding-primary text-wedding-bg text-xs font-semibold shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            <span>↻</span>
+            <span>{{ isKhmer ? 'ព្យាយាមម្តងទៀត' : 'Try Again' }}</span>
+          </button>
         </div>
       </div>
 
@@ -274,7 +283,7 @@
       </div>
 
       <!-- Hidden Background Audio Element -->
-      <audio ref="bgAudioRef" :src="musicUrl" loop preload="none" class="hidden"></audio>
+      <audio ref="bgAudioRef" :src="musicUrl" loop preload="metadata" class="hidden"></audio>
 
       <!-- Fixed Bottom-Right Scroll to Top Button (above floating nav bar) -->
       <button
@@ -292,7 +301,7 @@
       <!-- Floating Bottom Invitation Map Navigation Bar -->
       <nav
         aria-label="Invitation sections"
-        class="pointer-events-auto absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1.25rem)] sm:w-auto max-w-[440px] sm:max-w-[calc(100%-2rem)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        class="pointer-events-auto absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-1.25rem)] sm:w-auto max-w-[440px] sm:max-w-[calc(100%-2rem)] pb-[env(safe-area-inset-bottom)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
         :class="hasOpened ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'"
       >
         <div class="flex items-center justify-between sm:justify-center gap-0.5 sm:gap-1 px-1.5 py-1.5 rounded-full bg-[#FFFDF9]/95 backdrop-blur-md border border-wedding-secondary/60 shadow-[0_10px_30px_rgba(100,29,45,0.22)]">
